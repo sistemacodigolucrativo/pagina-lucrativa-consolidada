@@ -8,10 +8,10 @@ import {
   PUBLIC_TOAST_TEMPLATE_TYPE,
   publicToastDefaultSettings,
   getPublicToastPresentation,
-  publicToastSimulationLabels,
   readPublicToastResponse,
   readPublicToastSettings,
 } from "../shared/publicToastSystem";
+import { publicSocialProofDisclaimer } from "../shared/publicSocialProof";
 
 vi.mock("./db", () => ({ getPublicToastContent: vi.fn() }));
 
@@ -106,29 +106,43 @@ describe("Toast — configuration authority", () => {
     expect((await requestConfig()).body).toEqual({ settings: { ...settings, headerMessage: "Alterado", enabled: false }, templates: [] });
   });
 
-  it("reads the selected simulation label from persisted admin settings", async () => {
-    const customized = { ...settings, simulationLabel: publicToastSimulationLabels[1] };
+  it("reads the persisted toggle from admin settings", async () => {
+    const customized = { ...settings, useSimulationNotices: true };
     rows(settingsRecord(customized), model(2));
     expect(readPublicToastResponse((await requestConfig()).body)?.settings).toEqual(customized);
   });
 
-  it("supports old records without a label and rejects labels that obscure simulation", () => {
-    const { simulationLabel, ...legacy } = settings;
-    expect(readPublicToastSettings(legacy)).toEqual({ ...legacy, simulationLabel: publicToastDefaultSettings.simulationLabel });
-    expect(readPublicToastSettings({ ...settings, simulationLabel: "" })).toBeNull();
-    expect(readPublicToastSettings({ ...settings, simulationLabel: "Compra real" })).toBeNull();
+  it("keeps older records compatible and rejects nonboolean toggles", () => {
+    const { useSimulationNotices, ...legacy } = settings;
+    expect(readPublicToastSettings({ ...legacy, simulationLabel: "Atividade simulada" })).toEqual({ ...legacy, useSimulationNotices: false });
+    expect(readPublicToastSettings({ ...legacy, simulationLabel: "Simulação" })).toEqual({ ...legacy, useSimulationNotices: false });
+    expect(readPublicToastSettings({ ...settings, useSimulationNotices: "true" })).toBeNull();
   });
 
-  it("preserves commercial texts and the selected label while respecting the visibility toggle", () => {
-    const configured = { ...settings, showSimulationNotice: true, simulationLabel: publicToastSimulationLabels[2] };
+  it("selects saved or simulation copy without changing persisted text", () => {
+    const configured = { ...settings, showSimulationNotice: true };
     expect(getPublicToastPresentation(configured)).toEqual({
-      simulationLabel: configured.simulationLabel,
+      simulationLabel: "Simulação",
       headerMessage: configured.headerMessage,
       footerMessage: configured.footerMessage,
     });
-    expect(getPublicToastPresentation({ ...configured, showSimulationNotice: false })).toEqual({
-      simulationLabel: configured.simulationLabel, headerMessage: "", footerMessage: "",
+    const enabled = { ...configured, useSimulationNotices: true };
+    expect(getPublicToastPresentation(enabled)).toEqual({
+      simulationLabel: "",
+      headerMessage: "Simulação",
+      footerMessage: publicSocialProofDisclaimer,
     });
+    expect(enabled.headerMessage).toBe(configured.headerMessage);
+    expect(enabled.footerMessage).toBe(configured.footerMessage);
+    expect(getPublicToastPresentation({ ...enabled, useSimulationNotices: false })).toEqual(getPublicToastPresentation(configured));
+  });
+
+  it("respects the existing visibility toggle in both modes, keeping short identification", () => {
+    for (const useSimulationNotices of [true, false]) {
+      expect(getPublicToastPresentation({ ...settings, showSimulationNotice: false, useSimulationNotices })).toEqual({
+        simulationLabel: "Simulação", headerMessage: "", footerMessage: "",
+      });
+    }
   });
 
   it("does not display or mutate the misleading legacy footer", () => {

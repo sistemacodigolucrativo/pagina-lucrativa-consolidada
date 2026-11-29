@@ -1,3 +1,5 @@
+import { publicSocialProofDisclaimer } from "./publicSocialProof";
+
 export type PublicToastTemplate = {
   id: string | number;
   title: string;
@@ -5,12 +7,11 @@ export type PublicToastTemplate = {
   disclaimer: string;
 };
 
-// The public notices use generated names and are illustrative, never verified events.
-export const publicToastSimulationLabels = ["Simulação", "Atividade simulada", "Exemplo fictício"] as const;
-export type PublicToastSimulationLabel = (typeof publicToastSimulationLabels)[number];
+// Generated events must always remain identifiable as simulations.
+const simulationHeader = "Simulação";
 
 export type PublicToastSettings = {
-  simulationLabel: PublicToastSimulationLabel;
+  useSimulationNotices: boolean;
   enabled: boolean;
   showSimulationNotice: boolean;
   headerMessage: string;
@@ -31,7 +32,7 @@ export const PUBLIC_TOAST_SETTINGS_TYPE = "social-proof-settings";
 
 export const publicToastDefaultSettings: PublicToastSettings = {
   enabled: false,
-  simulationLabel: publicToastSimulationLabels[0],
+  useSimulationNotices: false,
   showSimulationNotice: true,
   headerMessage: "Acontecendo agora 🕒",
   footerMessage: "Exemplo de atividade simulada.",
@@ -84,7 +85,7 @@ export function normalizePublicToastSettings(value: Partial<PublicToastSettings>
   const visibleSeconds = Math.max(2, Math.min(30, Number(next.visibleSeconds) || publicToastDefaultSettings.visibleSeconds));
   return {
     enabled: Boolean(next.enabled),
-    simulationLabel: publicToastSimulationLabels.includes(next.simulationLabel) ? next.simulationLabel : publicToastDefaultSettings.simulationLabel,
+    useSimulationNotices: next.useSimulationNotices === true,
     showSimulationNotice: Boolean(next.showSimulationNotice),
     headerMessage: String(next.headerMessage ?? publicToastDefaultSettings.headerMessage).trim().slice(0, 120),
     footerMessage: String(next.footerMessage ?? publicToastDefaultSettings.footerMessage).trim().slice(0, 500),
@@ -104,8 +105,9 @@ export function readPublicToastSettings(value: unknown): PublicToastSettings | n
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const settings = value as Record<string, unknown>;
   if (typeof settings.enabled !== "boolean" || typeof settings.showSimulationNotice !== "boolean") return null;
-  // Older persisted records predate this field; only that missing field has a safe compatibility default.
-  if (settings.simulationLabel !== undefined && !publicToastSimulationLabels.some(label => label === settings.simulationLabel)) return null;
+  // Existing records predate the switch; retain their configured copy by default.
+  // The obsolete dropdown field, if present, is ignored.
+  if (settings.useSimulationNotices !== undefined && typeof settings.useSimulationNotices !== "boolean") return null;
   for (const key of ["headerMessage", "footerMessage"]) {
     if (typeof settings[key] !== "string") return null;
   }
@@ -146,11 +148,14 @@ export function isLegacyPublicToastFooter(value: string): boolean {
     "esta atividade representa um evento registrado nos últimos minutos";
 }
 
-/** Keep commercial copy under admin control; never display the known misleading legacy seed. */
-export function getPublicToastPresentation(settings: Pick<PublicToastSettings, "showSimulationNotice" | "headerMessage" | "footerMessage" | "simulationLabel">) {
+/** Select display copy without mutating the saved administrative texts. */
+export function getPublicToastPresentation(settings: Pick<PublicToastSettings, "showSimulationNotice" | "headerMessage" | "footerMessage" | "useSimulationNotices">) {
+  const showSimulationHeader = settings.showSimulationNotice && settings.useSimulationNotices;
   return {
-    simulationLabel: settings.simulationLabel,
-    headerMessage: settings.showSimulationNotice ? settings.headerMessage : "",
-    footerMessage: settings.showSimulationNotice && !isLegacyPublicToastFooter(settings.footerMessage) ? settings.footerMessage : "",
+    simulationLabel: showSimulationHeader ? "" : simulationHeader,
+    headerMessage: settings.showSimulationNotice ? (settings.useSimulationNotices ? simulationHeader : settings.headerMessage) : "",
+    footerMessage: settings.showSimulationNotice
+      ? (settings.useSimulationNotices ? publicSocialProofDisclaimer : isLegacyPublicToastFooter(settings.footerMessage) ? "" : settings.footerMessage)
+      : "",
   };
 }
