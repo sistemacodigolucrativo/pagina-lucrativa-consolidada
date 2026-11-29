@@ -1,6 +1,5 @@
-import "dotenv/config";
-import { existsSync } from "node:fs";
-import mysql from "mysql2/promise";
+import { existsSync, realpathSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 
 const LEGACY_PUBLIC_TOAST_CATEGORY = "Toast";
 const PUBLIC_TOAST_CATEGORY = "public-toast-config";
@@ -140,18 +139,11 @@ async function report(connection) {
   return { legacyToastRows, currentToastRows, currentTemplates, currentSettings };
 }
 
-async function main() {
-  const apply = hasFlag("--apply");
-  const connection = await mysql.createConnection(getConnectionConfig());
+// Exposed for regression testing with a database double; the CLI is unchanged.
+export async function syncPublicToastRecords(connection) {
+  await connection.beginTransaction();
   try {
     const before = await report(connection);
-    console.log("[public-toast] Estado atual:", before);
-    if (!apply) {
-      console.log("[public-toast] Dry-run concluído. Execute com --apply para aplicar a sincronização.");
-      return;
-    }
-
-    await connection.beginTransaction();
     const migratedRows = await migrateLegacyCategory(connection);
     let insertedTemplates = 0;
     let insertedSettings = false;
@@ -165,23 +157,33 @@ async function main() {
       insertedSettings = await insertMissingSettings(connection, createdBy);
     }
     await connection.commit();
-
-    const after = await report(connection);
-    console.log("[public-toast] Sincronização aplicada:", {
-      migratedRows,
-      insertedTemplates,
-      insertedSettings: insertedSettings ? 1 : 0,
-      after,
-    });
+    return { migratedRows, insertedTemplates, insertedSettings: insertedSettings ? 1 : 0, after: await report(connection) };
   } catch (error) {
     await connection.rollback().catch(() => undefined);
     throw error;
+  }
+}
+
+async function main() {
+  await import("dotenv/config");
+  const { default: mysql } = await import("mysql2/promise");
+  const apply = hasFlag("--apply");
+  const connection = await mysql.createConnection(getConnectionConfig());
+  try {
+    console.log("[public-toast] Estado atual:", await report(connection));
+    if (!apply) {
+      console.log("[public-toast] Dry-run concluído. Execute com --apply para aplicar a sincronização.");
+      return;
+    }
+    console.log("[public-toast] Sincronização aplicada:", await syncPublicToastRecords(connection));
   } finally {
     await connection.end();
   }
 }
 
-main().catch(error => {
-  console.error("[public-toast] Falha na sincronização:", error);
-  process.exitCode = 1;
-});
+if (process.argv[1] && existsSync(process.argv[1]) && pathToFileURL(realpathSync(process.argv[1])).href === import.meta.url) {
+  main().catch(error => {
+    console.error("[public-toast] Falha na sincronização:", error);
+    process.exitCode = 1;
+  });
+}
