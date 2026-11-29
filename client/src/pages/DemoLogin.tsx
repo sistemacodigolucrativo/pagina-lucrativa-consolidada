@@ -1,3 +1,4 @@
+import { VdiBrand } from "@/components/VdiBrand";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -96,6 +97,7 @@ export default function DemoLogin() {
           <div className="relative w-full overflow-hidden rounded-[26px] border border-[#03d660]/25 bg-[#01090E]/90 p-6 shadow-[0_32px_100px_rgba(0,0,0,0.62)] backdrop-blur-xl sm:p-9">
             <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.045),transparent_32%,rgba(3,214,96,0.07))]" />
             <div className="relative">
+              <div className="mb-5"><VdiBrand /></div>
               <div className="mb-9 flex items-start justify-between gap-5">
                 <div>
                   <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#03d660]">Ambiente reservado</p>

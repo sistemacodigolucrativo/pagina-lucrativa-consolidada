@@ -1,0 +1,16 @@
+/* Marca VDI: dimensões do símbolo herdadas dos containers de marca existentes. */
+img.vdi-brand-mark { display: block; flex-shrink: 0; max-width: 100%; object-fit: contain; border-radius: 7px; }
+.vdi-lockup { display: inline-flex; align-items: center; gap: 9px; max-width: 100%; min-width: 0; vertical-align: middle; }
+.vdi-lockup > img.vdi-brand-mark { width: 42px; height: 42px; }
+.vdi-wordmark { display: inline-flex; flex-direction: column; justify-content: center; min-width: 0; max-width: 100%; gap: 3px; line-height: 1.1; }
+.vdi-wordmark > strong { display: block; font-family: "Space Grotesk", sans-serif; font-size: 1em; font-weight: 800; line-height: 1.05; letter-spacing: -.015em; white-space: nowrap; }
+.vdi-wordmark > small { display: block; font-family: inherit; font-size: 8px; font-weight: 600; line-height: 1.15; letter-spacing: .035em; white-space: normal; overflow-wrap: normal; }
+.dashboard-brand .vdi-wordmark > strong { font-size: 15px; }
+.dashboard-brand .vdi-wordmark > small { font-size: 8px; }
+.footer-brand-lockup .vdi-wordmark > strong { font-size: clamp(14px, 2vw, 19px); }
+.footer-brand-lockup .vdi-wordmark > small { font-size: 9px; }
+@media (max-width: 480px) {
+  .brand .vdi-wordmark > strong { font-size: 13px; }
+  .brand .vdi-wordmark > small { font-size: 7px; letter-spacing: 0; }
+  .vdi-lockup > img.vdi-brand-mark { width: 36px; height: 36px; }
+}

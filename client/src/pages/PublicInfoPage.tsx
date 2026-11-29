@@ -1,3 +1,4 @@
+import { VdiBrand } from "@/components/VdiBrand";
 import { withAppBase } from "@/lib/devPath";
 import { PUBLIC_SALES_FAQ } from "@shared/publicSalesFaq";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
@@ -100,6 +101,7 @@ function PublicInfoPage({ pageKey }: { pageKey: PublicPageKey }) {
     <section className="public-info-hero">
       <div className="shell">
         <a className="preview-back-link" href={withAppBase("/")}><ArrowLeft size={16} /> Voltar para a página pública</a>
+        <div className="my-3"><VdiBrand /></div>
         <span className="preview-portfolio-kicker">{page.eyebrow}</span>
         <h1>{page.title}</h1>
         <p>{page.intro}</p>

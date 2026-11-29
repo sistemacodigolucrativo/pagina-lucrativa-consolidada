@@ -1,3 +1,4 @@
+import { VdiBrand } from "@/components/VdiBrand";
 import PaymentReceivingDetails, { type PaymentReceivingData, type ReceivingPaymentMethod } from "@/components/PaymentReceivingDetails";
 import { trpc } from "@/lib/trpc";
 import { copyTextToClipboard } from "@/lib/clipboard";
@@ -171,6 +172,7 @@ export default function ApplicationPayment() {
       <a href={withAppBase("/")} className="inline-flex items-center gap-2 text-sm text-zinc-400 hover:text-emerald-200"><ArrowLeft size={15} /> Voltar para o Código Lucrativo</a>
 
       <header className="min-w-0 rounded-3xl border border-emerald-300/20 bg-zinc-950/80 p-5 shadow-2xl sm:p-7">
+        <div className="mb-4"><VdiBrand /></div>
         <span className="text-xs uppercase tracking-[0.16em] text-emerald-300">Pagamento da solicitação de ativação</span>
         <h1 className="mt-3 break-words text-3xl font-semibold text-white [overflow-wrap:anywhere]">Finalize seu pagamento de ativação</h1>
         <p className="mt-3 max-w-3xl text-sm leading-6 text-zinc-300">Depois de pagar, envie o comprovante quando solicitado e acompanhe a análise pelo código do pedido.</p>

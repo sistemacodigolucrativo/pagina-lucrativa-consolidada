@@ -1,3 +1,4 @@
+import { VdiMark, VdiWordmark } from "@/components/VdiBrand";
 import { FormEvent, type KeyboardEvent as ReactKeyboardEvent, type TouchEvent, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, LogIn, Menu, MessageCircle, Star, X } from "lucide-react";
 import { useLocation } from "wouter";
@@ -61,7 +62,7 @@ function resolveNavigationHref(path: string) {
 }
 
 function Brand({ compact = false }: { compact?: boolean }) {
-  return <span className={`brand ${compact ? "brand-compact" : ""}`}><span className="brand-mark" aria-hidden="true">CL</span><span>Método Código Lucrativo</span></span>;
+  return <span className={`brand ${compact ? "brand-compact" : ""}`}><VdiMark className="brand-mark" decorative /><VdiWordmark /></span>;
 }
 
 function Eyebrow({ children }: { children: string }) {
@@ -339,7 +340,7 @@ export default function Home({ content: providedContent }: { content?: PublicSal
   return <div className="sales-page reference-page">
     <header className="site-header">
       <div className="shell nav">
-        <a href="#inicio" aria-label="Método Código Lucrativo — início" onClick={closeMenu}><Brand /></a>
+        <a href="#inicio" aria-label="Método VDI — início" onClick={closeMenu}><Brand /></a>
         <nav ref={navMenuRef} className={`nav-links ${menuOpen ? "is-open" : ""}`} aria-label="Navegação principal">
           <div className="nav-links-group nav-links-public" aria-label="Navegação da página">
             {publicNavigation.map(([label, path]) => <a key={path} href={resolveNavigationHref(path)} onClick={closeMenu}>{label}</a>)}
@@ -536,10 +537,10 @@ export default function Home({ content: providedContent }: { content?: PublicSal
 
     <footer className="footer">
       <div className="shell footer-shell">
-        <section className="footer-panel footer-brand-block" aria-label="Método Código Lucrativo">
+        <section className="footer-panel footer-brand-block" aria-label="Método VDI">
           <div className="footer-brand-lockup">
-            <span className="footer-brand-mark" aria-hidden="true">CL</span>
-            <div><strong>Método Código Lucrativo®</strong><span>Desde 2020</span></div>
+            <VdiMark className="footer-brand-mark" decorative />
+            <div><VdiWordmark /><span>Desde 2020</span></div>
           </div>
           <p>Designed &amp; Developed by Marcelo R. Souza</p>
         </section>
