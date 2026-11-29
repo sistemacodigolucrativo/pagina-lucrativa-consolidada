@@ -103,9 +103,12 @@ export function readPublicToastSettings(value: unknown): PublicToastSettings | n
   for (const key of ["headerColor", "nameColor", "messageColor", "footerColor"]) {
     if (typeof settings[key] !== "string" || !/^#[0-9a-fA-F]{6}$/.test(settings[key] as string)) return null;
   }
-  for (const key of ["initialDelaySeconds", "intervalMinSeconds", "intervalMaxSeconds", "visibleSeconds"]) {
-    if (typeof settings[key] !== "number" || !Number.isFinite(settings[key])) return null;
+  const limits = { initialDelaySeconds: [1, 300], intervalMinSeconds: [5, 600], intervalMaxSeconds: [5, 900], visibleSeconds: [2, 30] } as const;
+  for (const [key, [min, max]] of Object.entries(limits)) {
+    const seconds = settings[key];
+    if (typeof seconds !== "number" || !Number.isFinite(seconds) || seconds < min || seconds > max) return null;
   }
+  if ((settings.intervalMaxSeconds as number) < (settings.intervalMinSeconds as number)) return null;
   return normalizePublicToastSettings(settings as Partial<PublicToastSettings>);
 }
 
