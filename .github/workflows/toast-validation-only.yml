@@ -1,0 +1,48 @@
+name: Toast SSOT — homologação isolada
+
+on:
+  push:
+    branches: [validation/toast-ssot-audit]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validar ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: baseline
+            ref: 7599e2072d4688cfaee7c6c6abc07817676ce632
+          - version: candidate
+            ref: 2c8418ef98ffe0d6f42aec5469f06d41abaad98d
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Ativar pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@10.4.1 --activate
+      - name: Instalar dependências
+        run: pnpm install --frozen-lockfile
+      - name: Typecheck
+        run: pnpm check
+      - name: Testes
+        if: success() || failure()
+        run: pnpm test
+      - name: Build
+        if: success() || failure()
+        run: pnpm build
+      - name: Auditoria de whitespace
+        if: (success() || failure()) && matrix.version == 'candidate'
+        run: git diff --check 7599e2072d4688cfaee7c6c6abc07817676ce632...HEAD
