@@ -1,5 +1,5 @@
 import type { Express } from "express";
-import { getAdminContent } from "../db";
+import { getPublicToastContent } from "../db";
 import {
   PUBLIC_TOAST_CATEGORY,
   PUBLIC_TOAST_SETTINGS_TYPE,
@@ -33,7 +33,7 @@ export function registerPublicToastConfig(app: Express, appPrefix = "") {
     app.get(path, async (_req, res) => {
       res.set("Cache-Control", "no-store");
       try {
-        const content = await getAdminContent();
+        const content = await getPublicToastContent();
         const templates: PublicToastTemplate[] = content
           .filter(item => item.kind === "notice" && item.resourceCategory === PUBLIC_TOAST_CATEGORY && item.resourceType === PUBLIC_TOAST_TEMPLATE_TYPE && item.status === "published")
           .map(item => ({
@@ -43,7 +43,9 @@ export function registerPublicToastConfig(app: Express, appPrefix = "") {
             disclaimer: parseDisclaimer(item.body),
           }))
           .filter(item => item.message.trim().length > 0);
-        const settingsItem = content.find(item => item.kind === "notice" && item.resourceCategory === PUBLIC_TOAST_CATEGORY && item.resourceType === PUBLIC_TOAST_SETTINGS_TYPE && item.status !== "archived");
+        const settingsItems = content.filter(item => item.kind === "notice" && item.resourceCategory === PUBLIC_TOAST_CATEGORY && item.resourceType === PUBLIC_TOAST_SETTINGS_TYPE && item.status !== "archived");
+        // Never choose arbitrarily between conflicting persisted configurations.
+        const settingsItem = settingsItems.length === 1 ? settingsItems[0] : undefined;
         const settings = settingsItem?.status === "published" ? parseSettings(settingsItem.body) : null;
         if (!settings) {
           res.status(503).json({ templates: [], settings: null });
