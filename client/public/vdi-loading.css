@@ -1,0 +1,6 @@
+/* Mesma animação no HTML inicial e nos fallbacks React, sem tempo mínimo. */
+.vdi-page-loading { display: grid; place-items: center; min-height: 100vh; min-height: 100dvh; width: 100%; background: #050505; }
+.vdi-page-loading img.vdi-loading-mark { display: block; width: clamp(80px, 22vw, 136px); height: auto; object-fit: contain; animation: vdi-loading-pulse 1.45s ease-in-out infinite; }
+@keyframes vdi-loading-pulse { 0%,100% { transform: scale(.94); opacity: .68; filter: drop-shadow(0 0 5px rgba(0,140,255,.3)); } 50% { transform: scale(1); opacity: 1; filter: drop-shadow(0 0 18px rgba(0,140,255,.65)); } }
+@media (prefers-reduced-motion: reduce) { .vdi-page-loading img.vdi-loading-mark { animation: none; } }
+body:has(#root > .vdi-page-loading) { margin: 0; background: #050505; }

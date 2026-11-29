@@ -1,4 +1,4 @@
-import { VdiMark, VdiWordmark } from "@/components/VdiBrand";
+import { VdiMark, VdiBrand } from "@/components/VdiBrand";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -329,9 +329,8 @@ function DashboardLayoutContent({
               </button>
               {!isCompact ? (
                 <div className="dashboard-brand min-w-0">
-                  <VdiMark className="dashboard-brand-mark" decorative />
                   <div className="min-w-0">
-                    <VdiWordmark />
+                    <VdiBrand />
                     {subtitle ? <span className="dashboard-brand-subtitle">{subtitle}</span> : <span className="dashboard-brand-subtitle">{memberOfficeNavigation ? "Modo Membro" : "Modo Administrativo"}</span>}
                   </div>
                 </div>

@@ -4,22 +4,27 @@ import "./VdiBrand.css";
 export function VdiMark({ className = "", decorative = false }: { className?: string; decorative?: boolean }) {
   return <img
     className={`vdi-brand-mark ${className}`}
-    src={withAppBase("/metodo-vdi.webp")}
+    src={withAppBase("/vdi-brasao.avif")}
     alt={decorative ? "" : "Método VDI"}
-    width={192}
-    height={192}
+    width={160}
+    height={159}
     decoding="async"
-    style={{ objectFit: "contain", transform: "none", background: "#000", border: 0, boxShadow: "none" }}
   />;
 }
 
-export function VdiWordmark() {
-  return <span className="vdi-wordmark">
-    <strong>MÉTODO VDI</strong>
-    <small>O VENDEDOR DE IDEIAS</small>
-  </span>;
+export function VdiBrand({ className = "" }: { className?: string }) {
+  return <img
+    className={`vdi-horizontal-logo ${className}`}
+    src={withAppBase("/vdi-horizontal.avif")}
+    alt="Método VDI — O Vendedor de Ideias"
+    width={384}
+    height={135}
+    decoding="async"
+  />;
 }
 
-export function VdiBrand() {
-  return <span className="vdi-lockup"><VdiMark decorative /><VdiWordmark /></span>;
+export function VdiLoading({ label = "Carregando página" }: { label?: string }) {
+  return <div className="vdi-page-loading" role="status" aria-label={label}>
+    <VdiMark decorative className="vdi-loading-mark" />
+  </div>;
 }

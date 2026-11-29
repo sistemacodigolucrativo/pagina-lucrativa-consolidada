@@ -1,3 +1,4 @@
+import { VdiLoading } from "@/components/VdiBrand";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { lazy, Suspense, useEffect } from "react";
@@ -139,9 +140,7 @@ const ContactPage = lazy(() =>
  */
 
 function PageFallback() {
-  return (
-    <div className="min-h-screen bg-black" aria-label="Carregando página" />
-  );
+  return <VdiLoading />;
 }
 
 function RouteScrollReset() {

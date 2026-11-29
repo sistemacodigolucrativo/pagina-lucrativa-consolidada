@@ -1,4 +1,4 @@
-import { VdiMark, VdiWordmark } from "@/components/VdiBrand";
+import { VdiBrand } from "@/components/VdiBrand";
 import { FormEvent, type KeyboardEvent as ReactKeyboardEvent, type TouchEvent, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, LogIn, Menu, MessageCircle, Star, X } from "lucide-react";
 import { useLocation } from "wouter";
@@ -62,7 +62,7 @@ function resolveNavigationHref(path: string) {
 }
 
 function Brand({ compact = false }: { compact?: boolean }) {
-  return <span className={`brand ${compact ? "brand-compact" : ""}`}><VdiMark className="brand-mark" decorative /><VdiWordmark /></span>;
+  return <span className={`brand ${compact ? "brand-compact" : ""}`}><VdiBrand /></span>;
 }
 
 function Eyebrow({ children }: { children: string }) {
@@ -539,8 +539,7 @@ export default function Home({ content: providedContent }: { content?: PublicSal
       <div className="shell footer-shell">
         <section className="footer-panel footer-brand-block" aria-label="Método VDI">
           <div className="footer-brand-lockup">
-            <VdiMark className="footer-brand-mark" decorative />
-            <div><VdiWordmark /><span>Desde 2020</span></div>
+            <div><VdiBrand /><span>Desde 2020</span></div>
           </div>
           <p>Designed &amp; Developed by Marcelo R. Souza</p>
         </section>
