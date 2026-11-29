@@ -96,31 +96,28 @@ function hasFloatingAnchor() {
 
 function positionToastInPageFlow() {
   if (typeof window === "undefined" || typeof document === "undefined") return;
-  window.requestAnimationFrame(() => {
-    const anchor = getFloatingAnchor();
-    if (!anchor) {
-      const header = document.querySelector<HTMLElement>(".site-header");
-      if (!header) return;
-      const margin = window.innerWidth <= 650 ? 8 : 18;
-      const width = Math.min(320, window.innerWidth - margin * 2);
-      document.documentElement.style.setProperty("--public-toast-page-top", `${Math.round(Math.max(margin, header.getBoundingClientRect().bottom + margin))}px`);
-      document.documentElement.style.setProperty("--public-toast-page-left", `${Math.round(window.innerWidth - width - margin)}px`);
-      document.documentElement.style.setProperty("--public-toast-page-width", `${Math.round(width)}px`);
-      return;
-    }
-    const anchorRect = anchor.getBoundingClientRect();
-    const gap = window.innerWidth <= 650 ? 10 : 14;
-    const viewportMargin = window.innerWidth <= 650 ? 8 : 18;
-    const availableWidth = Math.max(0, anchorRect.left - viewportMargin - gap);
-    const toastWidth = Math.min(320, availableWidth);
-    if (toastWidth < 220) return;
-    const compactToastHeight = window.innerWidth <= 650 ? 44 : 46;
-    const viewportTop = anchorRect.top + (anchorRect.height - compactToastHeight) / 2;
-    const viewportLeft = anchorRect.left - gap - toastWidth;
-    document.documentElement.style.setProperty("--public-toast-page-top", `${Math.round(Math.max(viewportMargin, viewportTop))}px`);
-    document.documentElement.style.setProperty("--public-toast-page-left", `${Math.round(Math.max(viewportMargin, viewportLeft))}px`);
-    document.documentElement.style.setProperty("--public-toast-page-width", `${Math.round(toastWidth)}px`);
-  });
+  const anchor = getFloatingAnchor();
+  const viewportMargin = window.innerWidth <= 650 ? 8 : 18;
+  const gap = window.innerWidth <= 650 ? 10 : 14;
+  const anchorRect = anchor?.getBoundingClientRect();
+  const availableWidth = anchorRect ? Math.max(0, anchorRect.left - viewportMargin - gap) : 0;
+  let width: number;
+  let left: number;
+  let top: number;
+  if (anchorRect && availableWidth >= 220) {
+    width = Math.min(320, availableWidth);
+    left = anchorRect.left - gap - width;
+    top = anchorRect.top + (anchorRect.height - (window.innerWidth <= 650 ? 44 : 46)) / 2;
+  } else {
+    const header = document.querySelector<HTMLElement>(".site-header");
+    if (!header) return;
+    width = Math.max(0, Math.min(320, window.innerWidth - viewportMargin * 2));
+    left = window.innerWidth - width - viewportMargin;
+    top = Math.max(header.getBoundingClientRect().bottom, anchorRect?.bottom ?? 0) + viewportMargin;
+  }
+  document.documentElement.style.setProperty("--public-toast-page-top", `${Math.round(Math.max(viewportMargin, top))}px`);
+  document.documentElement.style.setProperty("--public-toast-page-left", `${Math.round(Math.max(viewportMargin, left))}px`);
+  document.documentElement.style.setProperty("--public-toast-page-width", `${Math.round(width)}px`);
 }
 
 export default function PublicSocialProofToast() {
@@ -135,12 +132,12 @@ export default function PublicSocialProofToast() {
   const floatingAnchorReadyRef = useRef(false);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || !isPublicSocialProofRoute(location)) return;
     let frame = 0;
     const updateAnchorState = () => {
       frame = 0;
       floatingAnchorReadyRef.current = hasFloatingAnchor();
-      if (isPublicSocialProofRoute(location)) positionToastInPageFlow();
+      positionToastInPageFlow();
     };
     const scheduleAnchorState = () => {
       if (frame) return;
@@ -200,6 +197,8 @@ export default function PublicSocialProofToast() {
 
   useEffect(() => {
     if (!isPublicSocialProofRoute(location)) return;
+    setConfiguration(null);
+    setNotice(null);
     let cancelled = false;
     let timer: number | undefined;
     let timeout: number | undefined;
