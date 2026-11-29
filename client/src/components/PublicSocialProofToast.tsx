@@ -23,7 +23,6 @@ type ActiveNotice = {
   displayName: string;
   key: number;
   showHeaderFooter?: boolean;
-  simulationLabel?: PublicToastSettings["simulationLabel"];
   headerMessage?: string;
   footerMessage?: string;
   colors?: Pick<PublicToastSettings, "headerColor" | "nameColor" | "messageColor" | "footerColor">;
@@ -36,7 +35,6 @@ type PublicToastPreviewDetail = {
   message: string;
   disclaimer?: string;
   showSimulationNotice?: boolean;
-  simulationLabel?: PublicToastSettings["simulationLabel"];
   headerMessage?: string;
   footerMessage?: string;
   headerColor?: string;
@@ -172,7 +170,6 @@ export default function PublicSocialProofToast() {
       const previewSettings = normalizePublicToastSettings({
         ...settings,
         showSimulationNotice: detail.showSimulationNotice ?? settings.showSimulationNotice,
-        simulationLabel: detail.simulationLabel ?? settings.simulationLabel,
         headerMessage: detail.headerMessage ?? settings.headerMessage,
         footerMessage: detail.footerMessage ?? settings.footerMessage,
         headerColor: detail.headerColor ?? settings.headerColor,
@@ -185,7 +182,6 @@ export default function PublicSocialProofToast() {
         ...rendered,
         key: Date.now(),
         showHeaderFooter: previewSettings.showSimulationNotice,
-        simulationLabel: previewSettings.simulationLabel,
         headerMessage: previewSettings.headerMessage,
         footerMessage: previewSettings.footerMessage,
         colors: previewSettings,
@@ -295,7 +291,6 @@ export default function PublicSocialProofToast() {
   if (!notice || (isPublicSocialProofRoute(location) && (!configuration?.settings?.enabled || templates.length === 0))) return null;
   const { simulationLabel, headerMessage, footerMessage } = getPublicToastPresentation({
     showSimulationNotice: notice.showHeaderFooter ?? settings.showSimulationNotice,
-    simulationLabel: notice.simulationLabel ?? settings.simulationLabel,
     headerMessage: notice.headerMessage ?? settings.headerMessage,
     footerMessage: notice.footerMessage ?? settings.footerMessage,
   });

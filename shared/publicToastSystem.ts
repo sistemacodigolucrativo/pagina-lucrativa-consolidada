@@ -5,12 +5,10 @@ export type PublicToastTemplate = {
   disclaimer: string;
 };
 
-// The public notices use generated names and are illustrative, never verified events.
-export const publicToastSimulationLabels = ["Simulação", "Atividade simulada", "Exemplo fictício"] as const;
-export type PublicToastSimulationLabel = (typeof publicToastSimulationLabels)[number];
+// Generated public notices are illustrative; this mandatory disclosure label is fixed.
+export const PUBLIC_TOAST_SIMULATION_LABEL = "Simulação" as const;
 
 export type PublicToastSettings = {
-  simulationLabel: PublicToastSimulationLabel;
   enabled: boolean;
   showSimulationNotice: boolean;
   headerMessage: string;
@@ -31,7 +29,6 @@ export const PUBLIC_TOAST_SETTINGS_TYPE = "social-proof-settings";
 
 export const publicToastDefaultSettings: PublicToastSettings = {
   enabled: false,
-  simulationLabel: publicToastSimulationLabels[0],
   showSimulationNotice: true,
   headerMessage: "Acontecendo agora 🕒",
   footerMessage: "Exemplo de atividade simulada.",
@@ -84,7 +81,6 @@ export function normalizePublicToastSettings(value: Partial<PublicToastSettings>
   const visibleSeconds = Math.max(2, Math.min(30, Number(next.visibleSeconds) || publicToastDefaultSettings.visibleSeconds));
   return {
     enabled: Boolean(next.enabled),
-    simulationLabel: publicToastSimulationLabels.includes(next.simulationLabel) ? next.simulationLabel : publicToastDefaultSettings.simulationLabel,
     showSimulationNotice: Boolean(next.showSimulationNotice),
     headerMessage: String(next.headerMessage ?? publicToastDefaultSettings.headerMessage).trim().slice(0, 120),
     footerMessage: String(next.footerMessage ?? publicToastDefaultSettings.footerMessage).trim().slice(0, 500),
@@ -104,8 +100,6 @@ export function readPublicToastSettings(value: unknown): PublicToastSettings | n
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const settings = value as Record<string, unknown>;
   if (typeof settings.enabled !== "boolean" || typeof settings.showSimulationNotice !== "boolean") return null;
-  // Older persisted records predate this field; only that missing field has a safe compatibility default.
-  if (settings.simulationLabel !== undefined && !publicToastSimulationLabels.some(label => label === settings.simulationLabel)) return null;
   for (const key of ["headerMessage", "footerMessage"]) {
     if (typeof settings[key] !== "string") return null;
   }
@@ -147,9 +141,9 @@ export function isLegacyPublicToastFooter(value: string): boolean {
 }
 
 /** Keep commercial copy under admin control; never display the known misleading legacy seed. */
-export function getPublicToastPresentation(settings: Pick<PublicToastSettings, "showSimulationNotice" | "headerMessage" | "footerMessage" | "simulationLabel">) {
+export function getPublicToastPresentation(settings: Pick<PublicToastSettings, "showSimulationNotice" | "headerMessage" | "footerMessage">) {
   return {
-    simulationLabel: settings.simulationLabel,
+    simulationLabel: PUBLIC_TOAST_SIMULATION_LABEL,
     headerMessage: settings.showSimulationNotice ? settings.headerMessage : "",
     footerMessage: settings.showSimulationNotice && !isLegacyPublicToastFooter(settings.footerMessage) ? settings.footerMessage : "",
   };

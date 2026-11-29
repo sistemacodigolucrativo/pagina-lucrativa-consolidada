@@ -8,7 +8,7 @@ import {
   PUBLIC_TOAST_TEMPLATE_TYPE,
   publicToastDefaultSettings,
   getPublicToastPresentation,
-  publicToastSimulationLabels,
+  PUBLIC_TOAST_SIMULATION_LABEL,
   readPublicToastResponse,
   readPublicToastSettings,
 } from "../shared/publicToastSystem";
@@ -106,28 +106,22 @@ describe("Toast — configuration authority", () => {
     expect((await requestConfig()).body).toEqual({ settings: { ...settings, headerMessage: "Alterado", enabled: false }, templates: [] });
   });
 
-  it("reads the selected simulation label from persisted admin settings", async () => {
-    const customized = { ...settings, simulationLabel: publicToastSimulationLabels[1] };
-    rows(settingsRecord(customized), model(2));
-    expect(readPublicToastResponse((await requestConfig()).body)?.settings).toEqual(customized);
+  it("ignores obsolete persisted labels and keeps a fixed disclosure", () => {
+    expect(readPublicToastSettings(settings)).toEqual(settings);
+    for (const simulationLabel of ["Simulação", "Atividade simulada", "Exemplo fictício", "Compra real", ""]) {
+      expect(readPublicToastSettings({ ...settings, simulationLabel })).toEqual(settings);
+    }
   });
 
-  it("supports old records without a label and rejects labels that obscure simulation", () => {
-    const { simulationLabel, ...legacy } = settings;
-    expect(readPublicToastSettings(legacy)).toEqual({ ...legacy, simulationLabel: publicToastDefaultSettings.simulationLabel });
-    expect(readPublicToastSettings({ ...settings, simulationLabel: "" })).toBeNull();
-    expect(readPublicToastSettings({ ...settings, simulationLabel: "Compra real" })).toBeNull();
-  });
-
-  it("preserves commercial texts and the selected label while respecting the visibility toggle", () => {
-    const configured = { ...settings, showSimulationNotice: true, simulationLabel: publicToastSimulationLabels[2] };
+  it("keeps the fixed disclosure visible while the header and footer toggle controls demo notices", () => {
+    const configured = { ...settings, showSimulationNotice: true, simulationLabel: "Exemplo fictício" };
     expect(getPublicToastPresentation(configured)).toEqual({
-      simulationLabel: configured.simulationLabel,
+      simulationLabel: PUBLIC_TOAST_SIMULATION_LABEL,
       headerMessage: configured.headerMessage,
       footerMessage: configured.footerMessage,
     });
     expect(getPublicToastPresentation({ ...configured, showSimulationNotice: false })).toEqual({
-      simulationLabel: configured.simulationLabel, headerMessage: "", footerMessage: "",
+      simulationLabel: PUBLIC_TOAST_SIMULATION_LABEL, headerMessage: "", footerMessage: "",
     });
   });
 

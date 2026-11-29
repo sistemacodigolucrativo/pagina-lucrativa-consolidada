@@ -77,7 +77,7 @@ describe("admin Toast responsive UX", () => {
     expect(publicToastSystemSource).toContain("Exemplo de atividade simulada.");
     expect(publicToastSystemSource).toContain("enabled: false");
     expect(publicToastSystemSource).not.toContain("Atividade ilustrativa");
-    expect(source).toContain("O aviso de simulação permanece visível.");
+    expect(source).toContain("A identificação “Simulação” continua visível em eventos fictícios.");
     expect(source).not.toContain("seededRef");
     expect(source).toContain("Preparar modelos iniciais como rascunhos");
   });
@@ -89,8 +89,10 @@ describe("admin Toast responsive UX", () => {
     expect(publicToastSource).toContain('<strong><span className="public-social-proof-toast-disclosure">{simulationLabel}: </span>');
     expect(publicToastSource).not.toContain("publicSocialProofDisclaimer");
     expect(publicToastSource).toContain("getPublicToastPresentation({");
-    expect(source).toContain("simulationLabel: settings.simulationLabel");
-    expect(source).toContain("Identificação da simulação");
+    expect(publicToastSystemSource).toContain('PUBLIC_TOAST_SIMULATION_LABEL = "Simulação"');
+    expect(source).toContain('label="Exibir cabeçalho e rodapé"');
+    expect(source).not.toContain("publicToastSimulationLabels");
+    expect(source).not.toContain("Identificação da simulação");
     expect(source).toContain("isLegacyPublicToastFooter(settings.footerMessage)");
     expect(publicToastSource).not.toContain("forceSimulationNotice");
     expect(publicToastSource).not.toContain("publicToastDefaultTemplates");
