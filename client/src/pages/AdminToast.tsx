@@ -23,9 +23,12 @@ function parseDisclaimer(body?: string | null) {
   if (!body) return "";
   try { return (JSON.parse(body) as { disclaimer?: string }).disclaimer ?? ""; } catch { return body; }
 }
+function readSavedSettings(body?: string | null) {
+  try { return body ? readPublicToastSettings(JSON.parse(body)) : null; } catch { return null; }
+}
 function parseSettings(body?: string | null) {
   if (!body) return publicToastDefaultSettings;
-  try { return readPublicToastSettings(JSON.parse(body)) ?? { ...normalizePublicToastSettings(JSON.parse(body)), enabled: false }; } catch { return publicToastDefaultSettings; }
+  try { return readSavedSettings(body) ?? { ...normalizePublicToastSettings(JSON.parse(body)), enabled: false }; } catch { return publicToastDefaultSettings; }
 }
 function Toggle({ checked, onChange, label, description }: { checked: boolean; onChange: (value: boolean) => void; label: string; description: string }) {
   return <button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)} className="flex w-full items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/30 p-3 text-left transition hover:border-emerald-300/20 sm:p-4">
@@ -66,7 +69,8 @@ export default function AdminToast() {
   useEffect(() => {
     if (!settingsItem || settingsLoadedRef.current) return;
     settingsLoadedRef.current = true;
-    setSettings(parseSettings(settingsItem.body));
+    const parsed = parseSettings(settingsItem.body);
+    setSettings(settingsItem.status === "published" ? parsed : { ...parsed, enabled: false });
   }, [settingsItem]);
 
   async function initializeTemplates() {
@@ -137,7 +141,7 @@ export default function AdminToast() {
       <div className="mt-4 grid gap-3 lg:grid-cols-2"><label className="text-xs text-zinc-300 sm:text-sm">Mensagem de cabeçalho<input value={settings.headerMessage} maxLength={120} onChange={e => setSettings(c => ({ ...c, headerMessage: e.target.value }))} className="mt-2 w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-white" /></label><label className="text-xs text-zinc-300 sm:text-sm">Mensagem de rodapé<input value={settings.footerMessage} maxLength={500} onChange={e => setSettings(c => ({ ...c, footerMessage: e.target.value }))} className="mt-2 w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-white" /></label></div>
       <div className="mt-5 rounded-2xl border border-white/10 bg-black/20 p-3 sm:p-4"><span className="text-[10px] uppercase tracking-wider text-emerald-300">Paleta global do Toast</span><p className="mt-1 text-xs leading-5 text-zinc-500">Uma única definição é aplicada automaticamente a todos os modelos.</p><div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4"><ColorControl label="Cabeçalho" colorKey="headerColor" settings={settings} setSettings={setSettings} /><ColorControl label="Nome" colorKey="nameColor" settings={settings} setSettings={setSettings} /><ColorControl label="Mensagem" colorKey="messageColor" settings={settings} setSettings={setSettings} /><ColorControl label="Rodapé" colorKey="footerColor" settings={settings} setSettings={setSettings} /></div></div>
       <div className="mt-4 grid grid-cols-2 gap-3 xl:grid-cols-4"><label className="text-xs text-zinc-300">Primeira exibição (s)<input type="number" min={1} max={300} value={settings.initialDelaySeconds} onChange={e => setSettings(c => ({ ...c, initialDelaySeconds: Number(e.target.value) }))} className="mt-2 w-full rounded-xl border border-white/10 bg-black/60 px-3 py-3 text-white" /></label><label className="text-xs text-zinc-300">Intervalo mínimo (s)<input type="number" min={5} max={600} value={settings.intervalMinSeconds} onChange={e => setSettings(c => ({ ...c, intervalMinSeconds: Number(e.target.value) }))} className="mt-2 w-full rounded-xl border border-white/10 bg-black/60 px-3 py-3 text-white" /></label><label className="text-xs text-zinc-300">Intervalo máximo (s)<input type="number" min={5} max={900} value={settings.intervalMaxSeconds} onChange={e => setSettings(c => ({ ...c, intervalMaxSeconds: Number(e.target.value) }))} className="mt-2 w-full rounded-xl border border-white/10 bg-black/60 px-3 py-3 text-white" /></label><label className="text-xs text-zinc-300">Tempo visível (s)<input type="number" min={2} max={30} value={settings.visibleSeconds} onChange={e => setSettings(c => ({ ...c, visibleSeconds: Number(e.target.value) }))} className="mt-2 w-full rounded-xl border border-white/10 bg-black/60 px-3 py-3 text-white" /></label></div>
-      {settingsConflict ? <p role="alert" className="mt-3 text-xs text-amber-200">Existem configurações globais concorrentes. As notificações públicas estão pausadas; regularize os registros antes de salvar.</p> : null}
+      {settingsConflict ? <p role="alert" className="mt-3 text-xs text-amber-200">Existem configurações globais concorrentes. As notificações públicas estão pausadas; regularize os registros antes de salvar.</p> : settingsItem && (settingsItem.status !== "published" || !readSavedSettings(settingsItem.body)) ? <p role="alert" className="mt-3 text-xs text-amber-200">A configuração salva não está publicada ou contém valores inválidos. O Toast público permanece pausado; revise os campos e salve explicitamente.</p> : null}
       <button type="button" disabled={busy || !content.isSuccess || settingsConflict} onClick={() => void saveSettings()} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-300 px-5 py-3 text-sm font-semibold text-black sm:w-auto"><Save className="size-4" />Salvar configurações</button>
     </section>
 
