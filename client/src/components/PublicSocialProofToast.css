@@ -31,10 +31,10 @@
 
 .public-social-proof-toast .public-social-proof-toast-copy { gap: 1px !important; }
 .public-social-proof-toast .public-social-proof-toast-disclosure {
-  color: #FACC15;
-  font-size: 9px;
+  color: inherit;
+  font-size: inherit;
   font-weight: 800;
-  line-height: 1.25;
+  line-height: inherit;
   overflow-wrap: anywhere;
 }
 .public-social-proof-toast .public-social-proof-toast-kicker {

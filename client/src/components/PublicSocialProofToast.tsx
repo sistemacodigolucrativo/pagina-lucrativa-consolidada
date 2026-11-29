@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useLocation } from "wouter";
 import "./PublicSocialProofToast.css";
-import { isPublicSocialProofRoute, publicSocialProofDisclaimer, randomBetween } from "@shared/publicSocialProof";
+import { isPublicSocialProofRoute, randomBetween } from "@shared/publicSocialProof";
 import {
   normalizePublicToastSettings,
+  getPublicToastPresentation,
   publicToastCities,
   publicToastDefaultSettings,
   readPublicToastResponse,
@@ -22,6 +23,7 @@ type ActiveNotice = {
   displayName: string;
   key: number;
   showHeaderFooter?: boolean;
+  simulationLabel?: PublicToastSettings["simulationLabel"];
   headerMessage?: string;
   footerMessage?: string;
   colors?: Pick<PublicToastSettings, "headerColor" | "nameColor" | "messageColor" | "footerColor">;
@@ -34,6 +36,7 @@ type PublicToastPreviewDetail = {
   message: string;
   disclaimer?: string;
   showSimulationNotice?: boolean;
+  simulationLabel?: PublicToastSettings["simulationLabel"];
   headerMessage?: string;
   footerMessage?: string;
   headerColor?: string;
@@ -169,6 +172,7 @@ export default function PublicSocialProofToast() {
       const previewSettings = normalizePublicToastSettings({
         ...settings,
         showSimulationNotice: detail.showSimulationNotice ?? settings.showSimulationNotice,
+        simulationLabel: detail.simulationLabel ?? settings.simulationLabel,
         headerMessage: detail.headerMessage ?? settings.headerMessage,
         footerMessage: detail.footerMessage ?? settings.footerMessage,
         headerColor: detail.headerColor ?? settings.headerColor,
@@ -181,6 +185,7 @@ export default function PublicSocialProofToast() {
         ...rendered,
         key: Date.now(),
         showHeaderFooter: previewSettings.showSimulationNotice,
+        simulationLabel: previewSettings.simulationLabel,
         headerMessage: previewSettings.headerMessage,
         footerMessage: previewSettings.footerMessage,
         colors: previewSettings,
@@ -288,9 +293,12 @@ export default function PublicSocialProofToast() {
   }, [notice, location]);
 
   if (!notice || (isPublicSocialProofRoute(location) && (!configuration?.settings?.enabled || templates.length === 0))) return null;
-  const showHeaderFooter = notice.showHeaderFooter ?? settings.showSimulationNotice;
-  const headerMessage = notice.headerMessage ?? settings.headerMessage;
-  const footerMessage = notice.footerMessage ?? settings.footerMessage;
+  const { simulationLabel, headerMessage, footerMessage } = getPublicToastPresentation({
+    showSimulationNotice: notice.showHeaderFooter ?? settings.showSimulationNotice,
+    simulationLabel: notice.simulationLabel ?? settings.simulationLabel,
+    headerMessage: notice.headerMessage ?? settings.headerMessage,
+    footerMessage: notice.footerMessage ?? settings.footerMessage,
+  });
   const colors = notice.colors ?? settings;
   const style = {
     "--toast-header-color": colors.headerColor,
@@ -301,10 +309,9 @@ export default function PublicSocialProofToast() {
   const toast = <aside translate="no" className="public-social-proof-toast public-social-proof-toast-inline" style={style} role="status" aria-live="polite" aria-atomic="true" key={notice.key}>
     <span className="public-social-proof-toast-mark" aria-hidden="true">CL</span>
     <span className="public-social-proof-toast-copy">
-      <span className="public-social-proof-toast-disclosure">{publicSocialProofDisclaimer}</span>
-      {showHeaderFooter && headerMessage ? <span className="public-social-proof-toast-kicker">{headerMessage}</span> : null}
-      <strong>{colorizedMessage(notice.message, notice.displayName, colors.nameColor)}</strong>
-      {showHeaderFooter && footerMessage ? <small>{footerMessage}</small> : null}
+      {headerMessage ? <span className="public-social-proof-toast-kicker">{headerMessage}</span> : null}
+      <strong><span className="public-social-proof-toast-disclosure">{simulationLabel}: </span>{colorizedMessage(notice.message, notice.displayName, colors.nameColor)}</strong>
+      {footerMessage ? <small>{footerMessage}</small> : null}
     </span>
   </aside>;
   return toast;

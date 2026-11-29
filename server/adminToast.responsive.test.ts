@@ -86,7 +86,12 @@ describe("admin Toast responsive UX", () => {
     expect(publicToastSource).toContain("notice.headerMessage ?? settings.headerMessage");
     expect(publicToastSource).toContain("notice.footerMessage ?? settings.footerMessage");
     expect(publicToastSource).toContain("notice.showHeaderFooter ?? settings.showSimulationNotice");
-    expect(publicToastSource).toContain('<span className="public-social-proof-toast-disclosure">{publicSocialProofDisclaimer}</span>');
+    expect(publicToastSource).toContain('<strong><span className="public-social-proof-toast-disclosure">{simulationLabel}: </span>');
+    expect(publicToastSource).not.toContain("publicSocialProofDisclaimer");
+    expect(publicToastSource).toContain("getPublicToastPresentation({");
+    expect(source).toContain("simulationLabel: settings.simulationLabel");
+    expect(source).toContain("Identificação da simulação");
+    expect(source).toContain("isLegacyPublicToastFooter(settings.footerMessage)");
     expect(publicToastSource).not.toContain("forceSimulationNotice");
     expect(publicToastSource).not.toContain("publicToastDefaultTemplates");
     expect(toastCssSource).toContain("max-height: none !important");

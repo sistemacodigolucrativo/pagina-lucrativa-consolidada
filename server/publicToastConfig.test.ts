@@ -7,6 +7,8 @@ import {
   PUBLIC_TOAST_SETTINGS_TYPE,
   PUBLIC_TOAST_TEMPLATE_TYPE,
   publicToastDefaultSettings,
+  getPublicToastPresentation,
+  publicToastSimulationLabels,
   readPublicToastResponse,
   readPublicToastSettings,
 } from "../shared/publicToastSystem";
@@ -102,6 +104,38 @@ describe("Toast — configuration authority", () => {
     expect(readPublicToastResponse((await requestConfig()).body)?.settings?.headerMessage).toBe(settings.headerMessage);
     rows(settingsRecord({ ...settings, headerMessage: "Alterado", enabled: false }), model(2, "archived"));
     expect((await requestConfig()).body).toEqual({ settings: { ...settings, headerMessage: "Alterado", enabled: false }, templates: [] });
+  });
+
+  it("reads the selected simulation label from persisted admin settings", async () => {
+    const customized = { ...settings, simulationLabel: publicToastSimulationLabels[1] };
+    rows(settingsRecord(customized), model(2));
+    expect(readPublicToastResponse((await requestConfig()).body)?.settings).toEqual(customized);
+  });
+
+  it("supports old records without a label and rejects labels that obscure simulation", () => {
+    const { simulationLabel, ...legacy } = settings;
+    expect(readPublicToastSettings(legacy)).toEqual({ ...legacy, simulationLabel: publicToastDefaultSettings.simulationLabel });
+    expect(readPublicToastSettings({ ...settings, simulationLabel: "" })).toBeNull();
+    expect(readPublicToastSettings({ ...settings, simulationLabel: "Compra real" })).toBeNull();
+  });
+
+  it("preserves commercial texts and the selected label while respecting the visibility toggle", () => {
+    const configured = { ...settings, showSimulationNotice: true, simulationLabel: publicToastSimulationLabels[2] };
+    expect(getPublicToastPresentation(configured)).toEqual({
+      simulationLabel: configured.simulationLabel,
+      headerMessage: configured.headerMessage,
+      footerMessage: configured.footerMessage,
+    });
+    expect(getPublicToastPresentation({ ...configured, showSimulationNotice: false })).toEqual({
+      simulationLabel: configured.simulationLabel, headerMessage: "", footerMessage: "",
+    });
+  });
+
+  it("does not display or mutate the misleading legacy footer", () => {
+    const configured = { ...settings, showSimulationNotice: true, footerMessage: "Esta atividade representa um evento registrado nos últimos minutos." };
+    expect(getPublicToastPresentation(configured).footerMessage).toBe("");
+    expect(configured.footerMessage).toBe("Esta atividade representa um evento registrado nos últimos minutos.");
+    expect(getPublicToastPresentation({ ...configured, footerMessage: "Exemplo personalizado" }).footerMessage).toBe("Exemplo personalizado");
   });
 
   it("rejects malformed public responses and invalid timings", () => {
