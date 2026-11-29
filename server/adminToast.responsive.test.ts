@@ -86,11 +86,15 @@ describe("admin Toast responsive UX", () => {
     expect(publicToastSource).toContain("notice.headerMessage ?? settings.headerMessage");
     expect(publicToastSource).toContain("notice.footerMessage ?? settings.footerMessage");
     expect(publicToastSource).toContain("notice.showHeaderFooter ?? settings.showSimulationNotice");
-    expect(publicToastSource).toContain('<strong><span className="public-social-proof-toast-disclosure">{simulationLabel}: </span>');
+    expect(publicToastSource).toContain('{simulationLabel ? <span className="public-social-proof-toast-disclosure">{simulationLabel}: </span> : null}');
     expect(publicToastSource).not.toContain("publicSocialProofDisclaimer");
     expect(publicToastSource).toContain("getPublicToastPresentation({");
-    expect(source).toContain("simulationLabel: settings.simulationLabel");
-    expect(source).toContain("Identificação da simulação");
+    expect(source).toContain("useSimulationNotices: settings.useSimulationNotices");
+    expect(publicToastSource).toContain("useSimulationNotices: notice.useSimulationNotices ?? settings.useSimulationNotices");
+    expect(source).toContain('label="Avisos de simulação"');
+    expect(source).toContain("checked={settings.useSimulationNotices}");
+    expect(source).not.toContain("publicToastSimulationLabels");
+    expect(source).not.toContain("<select value={settings.simulationLabel}");
     expect(source).toContain("isLegacyPublicToastFooter(settings.footerMessage)");
     expect(publicToastSource).not.toContain("forceSimulationNotice");
     expect(publicToastSource).not.toContain("publicToastDefaultTemplates");
