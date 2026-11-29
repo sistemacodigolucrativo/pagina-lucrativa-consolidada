@@ -5,7 +5,7 @@
   width: 100% !important;
   max-width: 320px !important;
   min-height: 0 !important;
-  max-height: 54px !important;
+  max-height: none !important;
   overflow: hidden !important;
   padding: 7px 10px !important;
   border-radius: 11px !important;
@@ -30,6 +30,13 @@
 }
 
 .public-social-proof-toast .public-social-proof-toast-copy { gap: 1px !important; }
+.public-social-proof-toast .public-social-proof-toast-disclosure {
+  color: #FACC15;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
 .public-social-proof-toast .public-social-proof-toast-kicker {
   overflow-wrap: anywhere;
   color: var(--toast-header-color, #FACC15) !important;

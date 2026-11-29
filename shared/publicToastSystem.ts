@@ -25,10 +25,10 @@ export const PUBLIC_TOAST_TEMPLATE_TYPE = "social-proof-template";
 export const PUBLIC_TOAST_SETTINGS_TYPE = "social-proof-settings";
 
 export const publicToastDefaultSettings: PublicToastSettings = {
-  enabled: true,
+  enabled: false,
   showSimulationNotice: true,
   headerMessage: "Acontecendo agora 🕒",
-  footerMessage: "Esta atividade representa um evento registrado nos últimos minutos.",
+  footerMessage: "Exemplo de atividade simulada.",
   headerColor: "#FACC15",
   nameColor: "#38BDF8",
   messageColor: "#FFFFFF",
@@ -40,12 +40,12 @@ export const publicToastDefaultSettings: PublicToastSettings = {
 };
 
 export const publicToastDefaultTemplates: readonly PublicToastTemplate[] = [
-  { id: "default-registration", title: "Cadastro", message: "{{nome}} acabou de se cadastrar", disclaimer: "Esta atividade representa um evento registrado nos últimos minutos." },
-  { id: "default-purchase", title: "Aquisição", message: "{{nome}} acabou de adquirir o programa", disclaimer: "Esta atividade representa um evento registrado nos últimos minutos." },
-  { id: "default-group-entry", title: "Entrada no grupo", message: "{{nome}} entrou para o grupo", disclaimer: "Esta atividade representa um evento registrado nos últimos minutos." },
-  { id: "default-view", title: "Visualização", message: "{{nome}} está visualizando agora", disclaimer: "Esta atividade representa um evento registrado nos últimos minutos." },
-  { id: "default-start", title: "Início", message: "{{nome}} acabou de iniciar o programa", disclaimer: "Esta atividade representa um evento registrado nos últimos minutos." },
-  { id: "default-slot", title: "Vaga garantida", message: "{{nome}} acabou de garantir sua vaga", disclaimer: "Esta atividade representa um evento registrado nos últimos minutos." },
+  { id: "default-registration", title: "Cadastro", message: "{{nome}} acabou de se cadastrar", disclaimer: "Exemplo de atividade simulada." },
+  { id: "default-purchase", title: "Aquisição", message: "{{nome}} acabou de adquirir o programa", disclaimer: "Exemplo de atividade simulada." },
+  { id: "default-group-entry", title: "Entrada no grupo", message: "{{nome}} entrou para o grupo", disclaimer: "Exemplo de atividade simulada." },
+  { id: "default-view", title: "Visualização", message: "{{nome}} está visualizando agora", disclaimer: "Exemplo de atividade simulada." },
+  { id: "default-start", title: "Início", message: "{{nome}} acabou de iniciar o programa", disclaimer: "Exemplo de atividade simulada." },
+  { id: "default-slot", title: "Vaga garantida", message: "{{nome}} acabou de garantir sua vaga", disclaimer: "Exemplo de atividade simulada." },
 ];
 
 export const publicToastNames = [
@@ -90,4 +90,42 @@ export function normalizePublicToastSettings(value: Partial<PublicToastSettings>
     intervalMaxSeconds,
     visibleSeconds,
   };
+}
+
+/** Persisted configuration must be valid before public notifications can run. */
+export function readPublicToastSettings(value: unknown): PublicToastSettings | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const settings = value as Record<string, unknown>;
+  if (typeof settings.enabled !== "boolean" || typeof settings.showSimulationNotice !== "boolean") return null;
+  for (const key of ["headerMessage", "footerMessage"]) {
+    if (typeof settings[key] !== "string") return null;
+  }
+  for (const key of ["headerColor", "nameColor", "messageColor", "footerColor"]) {
+    if (typeof settings[key] !== "string" || !/^#[0-9a-fA-F]{6}$/.test(settings[key] as string)) return null;
+  }
+  const limits = { initialDelaySeconds: [1, 300], intervalMinSeconds: [5, 600], intervalMaxSeconds: [5, 900], visibleSeconds: [2, 30] } as const;
+  for (const [key, [min, max]] of Object.entries(limits)) {
+    const seconds = settings[key];
+    if (typeof seconds !== "number" || !Number.isFinite(seconds) || seconds < min || seconds > max) return null;
+  }
+  if ((settings.intervalMaxSeconds as number) < (settings.intervalMinSeconds as number)) return null;
+  return normalizePublicToastSettings(settings as Partial<PublicToastSettings>);
+}
+
+export type PublicToastResponse = { templates: PublicToastTemplate[]; settings: PublicToastSettings | null };
+
+/** A missing or malformed public response never authorizes the default templates. */
+export function readPublicToastResponse(value: unknown): PublicToastResponse | null {
+  if (!value || typeof value !== "object") return null;
+  const response = value as Record<string, unknown>;
+  const settings = readPublicToastSettings(response.settings);
+  if (!settings || !Array.isArray(response.templates)) return null;
+  if (!response.templates.every((item: unknown) => {
+    if (!item || typeof item !== "object") return false;
+    const template = item as Record<string, unknown>;
+    return (typeof template.id === "string" || typeof template.id === "number") &&
+      typeof template.title === "string" && typeof template.message === "string" &&
+      template.message.trim().length > 0 && typeof template.disclaimer === "string";
+  })) return null;
+  return { settings, templates: response.templates as PublicToastTemplate[] };
 }

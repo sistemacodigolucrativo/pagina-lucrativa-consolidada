@@ -6,7 +6,8 @@ import {
   normalizePublicToastSettings,
   publicToastCities,
   publicToastDefaultSettings,
-  publicToastDefaultTemplates,
+  readPublicToastResponse,
+  type PublicToastResponse,
   publicToastNames,
   publicToastSurnames,
   type PublicToastSettings,
@@ -19,15 +20,16 @@ export const PUBLIC_TOAST_PREVIEW_EVENT = "codigo-lucrativo:toast-preview";
 type ActiveNotice = {
   message: string;
   displayName: string;
-  disclaimer: string;
   key: number;
-  forceSimulationNotice?: boolean;
+  showHeaderFooter?: boolean;
   headerMessage?: string;
   footerMessage?: string;
   colors?: Pick<PublicToastSettings, "headerColor" | "nameColor" | "messageColor" | "footerColor">;
 };
 
-type PublicToastResponse = { templates: PublicToastTemplate[]; settings: PublicToastSettings };
+const EMPTY_TEMPLATES: PublicToastTemplate[] = [];
+const CONFIG_REFRESH_MS = 15_000;
+const CONFIG_TIMEOUT_MS = 5_000;
 type PublicToastPreviewDetail = {
   message: string;
   disclaimer?: string;
@@ -89,46 +91,53 @@ function getFloatingAnchor() {
 
 function hasFloatingAnchor() {
   if (typeof window === "undefined" || typeof document === "undefined") return false;
-  return Boolean(getFloatingAnchor());
+  return Boolean(getFloatingAnchor() || document.querySelector(".site-header"));
 }
 
 function positionToastInPageFlow() {
   if (typeof window === "undefined" || typeof document === "undefined") return;
-  window.requestAnimationFrame(() => {
-    const anchor = getFloatingAnchor();
-    if (!anchor) return;
-    const anchorRect = anchor.getBoundingClientRect();
-    const gap = window.innerWidth <= 650 ? 10 : 14;
-    const viewportMargin = window.innerWidth <= 650 ? 8 : 18;
-    const availableWidth = Math.max(0, anchorRect.left - viewportMargin - gap);
-    const toastWidth = Math.min(320, availableWidth);
-    if (toastWidth < 220) return;
-    const compactToastHeight = window.innerWidth <= 650 ? 44 : 46;
-    const viewportTop = anchorRect.top + (anchorRect.height - compactToastHeight) / 2;
-    const viewportLeft = anchorRect.left - gap - toastWidth;
-    document.documentElement.style.setProperty("--public-toast-page-top", `${Math.round(Math.max(viewportMargin, viewportTop))}px`);
-    document.documentElement.style.setProperty("--public-toast-page-left", `${Math.round(Math.max(viewportMargin, viewportLeft))}px`);
-    document.documentElement.style.setProperty("--public-toast-page-width", `${Math.round(toastWidth)}px`);
-  });
+  const anchor = getFloatingAnchor();
+  const viewportMargin = window.innerWidth <= 650 ? 8 : 18;
+  const gap = window.innerWidth <= 650 ? 10 : 14;
+  const anchorRect = anchor?.getBoundingClientRect();
+  const availableWidth = anchorRect ? Math.max(0, anchorRect.left - viewportMargin - gap) : 0;
+  let width: number;
+  let left: number;
+  let top: number;
+  if (anchorRect && availableWidth >= 220) {
+    width = Math.min(320, availableWidth);
+    left = anchorRect.left - gap - width;
+    top = anchorRect.top + (anchorRect.height - (window.innerWidth <= 650 ? 44 : 46)) / 2;
+  } else {
+    const header = document.querySelector<HTMLElement>(".site-header");
+    if (!header) return;
+    width = Math.max(0, Math.min(320, window.innerWidth - viewportMargin * 2));
+    left = window.innerWidth - width - viewportMargin;
+    top = Math.max(header.getBoundingClientRect().bottom, anchorRect?.bottom ?? 0) + viewportMargin;
+  }
+  document.documentElement.style.setProperty("--public-toast-page-top", `${Math.round(Math.max(viewportMargin, top))}px`);
+  document.documentElement.style.setProperty("--public-toast-page-left", `${Math.round(Math.max(viewportMargin, left))}px`);
+  document.documentElement.style.setProperty("--public-toast-page-width", `${Math.round(width)}px`);
 }
 
 export default function PublicSocialProofToast() {
   const [location] = useLocation();
   const [notice, setNotice] = useState<ActiveNotice | null>(null);
-  const [templates, setTemplates] = useState<PublicToastTemplate[]>([...publicToastDefaultTemplates]);
-  const [settings, setSettings] = useState<PublicToastSettings>(publicToastDefaultSettings);
+  const [configuration, setConfiguration] = useState<PublicToastResponse | null>(null);
+  const templates = configuration?.templates ?? EMPTY_TEMPLATES;
+  const settings = configuration?.settings ?? publicToastDefaultSettings;
   const templateOrderRef = useRef<number[]>([]);
   const displayedNamesRef = useRef<Set<string>>(new Set());
   const previewDismissRef = useRef<number | undefined>(undefined);
   const floatingAnchorReadyRef = useRef(false);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || !isPublicSocialProofRoute(location)) return;
     let frame = 0;
     const updateAnchorState = () => {
       frame = 0;
       floatingAnchorReadyRef.current = hasFloatingAnchor();
-      if (!notice) positionToastInPageFlow();
+      positionToastInPageFlow();
     };
     const scheduleAnchorState = () => {
       if (frame) return;
@@ -142,7 +151,7 @@ export default function PublicSocialProofToast() {
       window.removeEventListener("scroll", scheduleAnchorState);
       window.removeEventListener("resize", scheduleAnchorState);
     };
-  }, [notice]);
+  }, [location]);
 
   useEffect(() => {
     if (!isPublicSocialProofRoute(location)) {
@@ -151,26 +160,32 @@ export default function PublicSocialProofToast() {
   }, [location]);
 
   useEffect(() => {
+    if (isPublicSocialProofRoute(location)) return;
     const handlePreview = (event: Event) => {
       const detail = (event as CustomEvent<PublicToastPreviewDetail>).detail;
       if (!detail?.message?.trim()) return;
       if (previewDismissRef.current !== undefined) window.clearTimeout(previewDismissRef.current);
       const rendered = renderTemplate(detail.message.trim());
+      const previewSettings = normalizePublicToastSettings({
+        ...settings,
+        showSimulationNotice: detail.showSimulationNotice ?? settings.showSimulationNotice,
+        headerMessage: detail.headerMessage ?? settings.headerMessage,
+        footerMessage: detail.footerMessage ?? settings.footerMessage,
+        headerColor: detail.headerColor ?? settings.headerColor,
+        nameColor: detail.nameColor ?? settings.nameColor,
+        messageColor: detail.messageColor ?? settings.messageColor,
+        footerColor: detail.footerColor ?? settings.footerColor,
+        visibleSeconds: detail.visibleSeconds ?? settings.visibleSeconds,
+      });
       setNotice({
         ...rendered,
-        disclaimer: detail.disclaimer?.trim() ?? "",
         key: Date.now(),
-        forceSimulationNotice: detail.showSimulationNotice,
-        headerMessage: detail.headerMessage,
-        footerMessage: detail.footerMessage,
-        colors: {
-          headerColor: detail.headerColor ?? settings.headerColor,
-          nameColor: detail.nameColor ?? settings.nameColor,
-          messageColor: detail.messageColor ?? settings.messageColor,
-          footerColor: detail.footerColor ?? settings.footerColor,
-        },
+        showHeaderFooter: previewSettings.showSimulationNotice,
+        headerMessage: previewSettings.headerMessage,
+        footerMessage: previewSettings.footerMessage,
+        colors: previewSettings,
       });
-      const visibleMs = Math.max(2, Math.min(30, detail.visibleSeconds ?? settings.visibleSeconds)) * 1000;
+      const visibleMs = previewSettings.visibleSeconds * 1000;
       previewDismissRef.current = window.setTimeout(() => setNotice(null), visibleMs);
     };
     window.addEventListener(PUBLIC_TOAST_PREVIEW_EVENT, handlePreview);
@@ -178,38 +193,60 @@ export default function PublicSocialProofToast() {
       window.removeEventListener(PUBLIC_TOAST_PREVIEW_EVENT, handlePreview);
       if (previewDismissRef.current !== undefined) window.clearTimeout(previewDismissRef.current);
     };
-  }, [settings]);
+  }, [settings, location]);
 
   useEffect(() => {
+    if (!isPublicSocialProofRoute(location)) return;
+    setConfiguration(null);
+    setNotice(null);
     let cancelled = false;
-    fetch(withAppBase("/api/public-toast-config"))
-      .then(async response => {
+    let timer: number | undefined;
+    let timeout: number | undefined;
+    let controller: AbortController | undefined;
+    let pending = false;
+    const refresh = async () => {
+      if (cancelled || pending) return;
+      pending = true;
+      if (timer !== undefined) window.clearTimeout(timer);
+      controller = new AbortController();
+      timeout = window.setTimeout(() => controller?.abort(), CONFIG_TIMEOUT_MS);
+      try {
+        const response = await fetch(withAppBase("/api/public-toast-config"), { cache: "no-store", signal: controller.signal });
         if (!response.ok) throw new Error("Não foi possível carregar os avisos públicos.");
-        return response.json() as Promise<PublicToastResponse>;
-      })
-      .then(data => {
-        if (cancelled) return;
-        const nextTemplates = Array.isArray(data.templates) && data.templates.length ? data.templates : [...publicToastDefaultTemplates];
-        setTemplates(nextTemplates);
-        setSettings(normalizePublicToastSettings(data.settings));
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setTemplates([...publicToastDefaultTemplates]);
-        setSettings(publicToastDefaultSettings);
-      });
-    return () => { cancelled = true; };
-  }, []);
+        const next = readPublicToastResponse(await response.json());
+        if (!next) throw new Error("Configuração inválida.");
+        if (!cancelled) setConfiguration(current => JSON.stringify(current) === JSON.stringify(next) ? current : next);
+      } catch {
+        if (!cancelled) {
+          setConfiguration(null);
+          setNotice(null);
+        }
+      } finally {
+        pending = false;
+        if (timeout !== undefined) window.clearTimeout(timeout);
+        if (!cancelled) timer = window.setTimeout(() => void refresh(), CONFIG_REFRESH_MS);
+      }
+    };
+    const onFocus = () => { void refresh(); };
+    void refresh();
+    window.addEventListener("focus", onFocus);
+    return () => {
+      cancelled = true;
+      controller?.abort();
+      if (timer !== undefined) window.clearTimeout(timer);
+      if (timeout !== undefined) window.clearTimeout(timeout);
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [location]);
 
   useEffect(() => {
     let cancelled = false;
     let nextTimer: number | undefined;
     let dismissTimer: number | undefined;
     const clearTimers = () => { if (nextTimer !== undefined) window.clearTimeout(nextTimer); if (dismissTimer !== undefined) window.clearTimeout(dismissTimer); };
-    if (!settings.enabled || !isPublicSocialProofRoute(location) || templates.length === 0) {
-      setNotice(null);
-      return clearTimers;
-    }
+    if (!isPublicSocialProofRoute(location)) return clearTimers;
+    setNotice(null);
+    if (!settings.enabled || templates.length === 0) return clearTimers;
 
     const chooseIndex = () => {
       if (templateOrderRef.current.length === 0) {
@@ -230,11 +267,7 @@ export default function PublicSocialProofToast() {
         const rendered = renderTemplate(template.message, displayedNamesRef.current);
         setNotice({
           ...rendered,
-          disclaimer: publicSocialProofDisclaimer,
           key: Date.now(),
-          forceSimulationNotice: true,
-          headerMessage: "Demonstração ilustrativa",
-          footerMessage: publicSocialProofDisclaimer,
         });
         dismissTimer = window.setTimeout(() => {
           if (cancelled) return;
@@ -245,21 +278,19 @@ export default function PublicSocialProofToast() {
     };
     templateOrderRef.current = shuffleIndexes(templates.length);
     displayedNamesRef.current = new Set();
-    const firstDelayMax = Math.min(settings.initialDelaySeconds * 1000, 4_000);
-    const firstDelayMin = Math.min(1_500, firstDelayMax);
-    scheduleNext(randomBetween(firstDelayMin, firstDelayMax));
+    scheduleNext(settings.initialDelaySeconds * 1000);
     return () => { cancelled = true; clearTimers(); };
   }, [location, settings, templates]);
 
   useEffect(() => {
-    if (!notice) return;
+    if (!notice || !isPublicSocialProofRoute(location)) return;
     positionToastInPageFlow();
-  }, [notice]);
+  }, [notice, location]);
 
-  if (!notice) return null;
-  const showSimulationNotice = notice.forceSimulationNotice ?? settings.showSimulationNotice;
+  if (!notice || (isPublicSocialProofRoute(location) && (!configuration?.settings?.enabled || templates.length === 0))) return null;
+  const showHeaderFooter = notice.showHeaderFooter ?? settings.showSimulationNotice;
   const headerMessage = notice.headerMessage ?? settings.headerMessage;
-  const footerMessage = notice.footerMessage ?? settings.footerMessage ?? notice.disclaimer;
+  const footerMessage = notice.footerMessage ?? settings.footerMessage;
   const colors = notice.colors ?? settings;
   const style = {
     "--toast-header-color": colors.headerColor,
@@ -270,9 +301,10 @@ export default function PublicSocialProofToast() {
   const toast = <aside translate="no" className="public-social-proof-toast public-social-proof-toast-inline" style={style} role="status" aria-live="polite" aria-atomic="true" key={notice.key}>
     <span className="public-social-proof-toast-mark" aria-hidden="true">CL</span>
     <span className="public-social-proof-toast-copy">
-      {showSimulationNotice && headerMessage ? <span className="public-social-proof-toast-kicker">{headerMessage}</span> : null}
+      <span className="public-social-proof-toast-disclosure">{publicSocialProofDisclaimer}</span>
+      {showHeaderFooter && headerMessage ? <span className="public-social-proof-toast-kicker">{headerMessage}</span> : null}
       <strong>{colorizedMessage(notice.message, notice.displayName, colors.nameColor)}</strong>
-      {showSimulationNotice && footerMessage ? <small>{footerMessage}</small> : null}
+      {showHeaderFooter && footerMessage ? <small>{footerMessage}</small> : null}
     </span>
   </aside>;
   return toast;

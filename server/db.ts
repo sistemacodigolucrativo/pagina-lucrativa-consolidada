@@ -40,6 +40,7 @@ import { assertReceiptReviewAllowed, assertReceiptUploadAllowed, assertSponsorIm
 import { getPublicSalesSection } from "../shared/publicSalesSections";
 import { getPackagedEbook, getPackagedEbooks } from "./staticEbooks";
 import { getPackagedEbookLibraryCategory } from "../shared/ebookLibraryCatalog";
+import { PUBLIC_TOAST_CATEGORY, PUBLIC_TOAST_SETTINGS_TYPE, PUBLIC_TOAST_TEMPLATE_TYPE } from "@shared/publicToastSystem";
 
 const VPS_SOCKET_PATH = "/run/mysqld/mysqld.sock";
 const PAYMENT_ACCESS_TOKEN_TTL_MS = 30 * 60 * 1000;
@@ -2151,6 +2152,26 @@ export async function getAdminContent() {
   const db = await getDb();
   if (!db) return [];
   return db.select().from(managedContent).orderBy(desc(managedContent.updatedAt));
+}
+
+/** Narrow public Toast reads to their technical records instead of loading every publication. */
+export async function getPublicToastContent() {
+  const db = await getDb();
+  if (!db) throw new Error("Banco de dados indisponível.");
+  return db.select({
+    id: managedContent.id,
+    kind: managedContent.kind,
+    resourceCategory: managedContent.resourceCategory,
+    resourceType: managedContent.resourceType,
+    status: managedContent.status,
+    title: managedContent.title,
+    summary: managedContent.summary,
+    body: managedContent.body,
+  }).from(managedContent).where(and(
+    eq(managedContent.kind, "notice"),
+    eq(managedContent.resourceCategory, PUBLIC_TOAST_CATEGORY),
+    or(eq(managedContent.resourceType, PUBLIC_TOAST_SETTINGS_TYPE), eq(managedContent.resourceType, PUBLIC_TOAST_TEMPLATE_TYPE)),
+  )).orderBy(desc(managedContent.updatedAt), desc(managedContent.id));
 }
 
 type AdminContentInput = {

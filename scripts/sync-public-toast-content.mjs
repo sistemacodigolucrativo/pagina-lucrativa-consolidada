@@ -1,23 +1,12 @@
-import "dotenv/config";
-import { existsSync } from "node:fs";
-import mysql from "mysql2/promise";
+import { existsSync, realpathSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 
 const LEGACY_PUBLIC_TOAST_CATEGORY = "Toast";
 const PUBLIC_TOAST_CATEGORY = "public-toast-config";
 const PUBLIC_TOAST_TEMPLATE_TYPE = "social-proof-template";
 const PUBLIC_TOAST_SETTINGS_TYPE = "social-proof-settings";
-const DEFAULT_DISCLAIMER = "Esta atividade representa um evento registrado nos últimos minutos.";
+const DEFAULT_DISCLAIMER = "Exemplo de atividade simulada.";
 const DEFAULT_HEADER_MESSAGE = "Acontecendo agora 🕒";
-const REMOVED_TEMPLATE_TITLES = [
-  "Toast Decisão Consciente",
-  "Toast Sem Mensalidade",
-  "Toast Fluxo Oficial",
-  "Toast Orientação",
-  "Decisão Consciente",
-  "Sem Mensalidade",
-  "Fluxo Oficial",
-  "Orientação",
-];
 const VPS_SOCKET_PATH = "/run/mysqld/mysqld.sock";
 
 const templates = [
@@ -37,7 +26,7 @@ const settings = {
   title: "Configuração do Toast",
   summary: "Configuração global do sistema de Toast.",
   body: JSON.stringify({
-    enabled: true,
+    enabled: false,
     showSimulationNotice: true,
     headerMessage: DEFAULT_HEADER_MESSAGE,
     footerMessage: DEFAULT_DISCLAIMER,
@@ -94,87 +83,10 @@ async function migrateLegacyCategory(connection) {
   return result.affectedRows ?? 0;
 }
 
-async function pruneRemovedTemplates(connection) {
-  const placeholders = REMOVED_TEMPLATE_TITLES.map(() => "?").join(", ");
-  const [result] = await connection.execute(
-    `DELETE FROM \`managedContent\`
-      WHERE \`kind\` = 'notice'
-        AND \`resourceCategory\` = ?
-        AND \`resourceType\` = ?
-        AND \`title\` IN (${placeholders})`,
-    [PUBLIC_TOAST_CATEGORY, PUBLIC_TOAST_TEMPLATE_TYPE, ...REMOVED_TEMPLATE_TITLES],
-  );
-  return result.affectedRows ?? 0;
-}
-
-function parseBody(value) {
-  if (!value) return {};
-  try {
-    const parsed = JSON.parse(String(value));
-    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
-  } catch {
-    return {};
-  }
-}
-
-async function updateExistingSettings(connection) {
-  const [rows] = await connection.execute(
-    `SELECT \`id\`, \`body\` FROM \`managedContent\`
-      WHERE \`kind\` = 'notice'
-        AND \`resourceCategory\` = ?
-        AND \`resourceType\` = ?
-        AND \`status\` <> 'archived'`,
-    [PUBLIC_TOAST_CATEGORY, PUBLIC_TOAST_SETTINGS_TYPE],
-  );
-  let updated = 0;
-  for (const row of rows) {
-    const body = parseBody(row.body);
-    const nextBody = {
-      ...body,
-      headerMessage: DEFAULT_HEADER_MESSAGE,
-      footerMessage: DEFAULT_DISCLAIMER,
-    };
-    const serialized = JSON.stringify(nextBody);
-    if (serialized !== String(row.body ?? "")) {
-      await connection.execute(
-        `UPDATE \`managedContent\` SET \`body\` = ? WHERE \`id\` = ?`,
-        [serialized, row.id],
-      );
-      updated += 1;
-    }
-  }
-  return updated;
-}
-
-async function updateExistingTemplateDisclaimers(connection) {
-  const [rows] = await connection.execute(
-    `SELECT \`id\`, \`body\` FROM \`managedContent\`
-      WHERE \`kind\` = 'notice'
-        AND \`resourceCategory\` = ?
-        AND \`resourceType\` = ?
-        AND \`status\` <> 'archived'`,
-    [PUBLIC_TOAST_CATEGORY, PUBLIC_TOAST_TEMPLATE_TYPE],
-  );
-  let updated = 0;
-  for (const row of rows) {
-    const body = parseBody(row.body);
-    const nextBody = { ...body, disclaimer: DEFAULT_DISCLAIMER };
-    const serialized = JSON.stringify(nextBody);
-    if (serialized !== String(row.body ?? "")) {
-      await connection.execute(
-        `UPDATE \`managedContent\` SET \`body\` = ? WHERE \`id\` = ?`,
-        [serialized, row.id],
-      );
-      updated += 1;
-    }
-  }
-  return updated;
-}
-
 async function insertMissingTemplate(connection, template, createdBy) {
   const exists = await countRows(
     connection,
-    "`kind` = 'notice' AND `resourceCategory` = ? AND `resourceType` = ? AND `title` = ? AND `status` <> 'archived'",
+    "`kind` = 'notice' AND `resourceCategory` = ? AND `resourceType` = ? AND `title` = ?",
     [PUBLIC_TOAST_CATEGORY, PUBLIC_TOAST_TEMPLATE_TYPE, template.title],
   );
   if (exists > 0) return false;
@@ -190,7 +102,7 @@ async function insertMissingTemplate(connection, template, createdBy) {
 async function insertMissingSettings(connection, createdBy) {
   const exists = await countRows(
     connection,
-    "`kind` = 'notice' AND `resourceCategory` = ? AND `resourceType` = ? AND `status` <> 'archived'",
+    "`kind` = 'notice' AND `resourceCategory` = ? AND `resourceType` = ?",
     [PUBLIC_TOAST_CATEGORY, PUBLIC_TOAST_SETTINGS_TYPE],
   );
   if (exists > 0) return false;
@@ -216,60 +128,62 @@ async function report(connection) {
   );
   const currentTemplates = await countRows(
     connection,
-    "`kind` = 'notice' AND `resourceCategory` = ? AND `resourceType` = ? AND `status` <> 'archived'",
+    "`kind` = 'notice' AND `resourceCategory` = ? AND `resourceType` = ?",
     [PUBLIC_TOAST_CATEGORY, PUBLIC_TOAST_TEMPLATE_TYPE],
   );
   const currentSettings = await countRows(
     connection,
-    "`kind` = 'notice' AND `resourceCategory` = ? AND `resourceType` = ? AND `status` <> 'archived'",
+    "`kind` = 'notice' AND `resourceCategory` = ? AND `resourceType` = ?",
     [PUBLIC_TOAST_CATEGORY, PUBLIC_TOAST_SETTINGS_TYPE],
   );
   return { legacyToastRows, currentToastRows, currentTemplates, currentSettings };
 }
 
+// Exposed for regression testing with a database double; the CLI is unchanged.
+export async function syncPublicToastRecords(connection) {
+  await connection.beginTransaction();
+  try {
+    const before = await report(connection);
+    const migratedRows = await migrateLegacyCategory(connection);
+    let insertedTemplates = 0;
+    let insertedSettings = false;
+    // Bootstrap only an empty installation; existing records (including archived)
+    // are never reset, deleted or recreated on deploy.
+    if (before.legacyToastRows === 0 && before.currentToastRows === 0) {
+      const createdBy = await getCreatedBy(connection);
+      for (const template of templates) {
+        if (await insertMissingTemplate(connection, template, createdBy)) insertedTemplates += 1;
+      }
+      insertedSettings = await insertMissingSettings(connection, createdBy);
+    }
+    await connection.commit();
+    return { migratedRows, insertedTemplates, insertedSettings: insertedSettings ? 1 : 0, after: await report(connection) };
+  } catch (error) {
+    await connection.rollback().catch(() => undefined);
+    throw error;
+  }
+}
+
 async function main() {
+  await import("dotenv/config");
+  const { default: mysql } = await import("mysql2/promise");
   const apply = hasFlag("--apply");
   const connection = await mysql.createConnection(getConnectionConfig());
   try {
-    const before = await report(connection);
-    console.log("[public-toast] Estado atual:", before);
+    console.log("[public-toast] Estado atual:", await report(connection));
     if (!apply) {
       console.log("[public-toast] Dry-run concluído. Execute com --apply para aplicar a sincronização.");
       return;
     }
-
-    await connection.beginTransaction();
-    const createdBy = await getCreatedBy(connection);
-    const migratedRows = await migrateLegacyCategory(connection);
-    const removedTemplates = await pruneRemovedTemplates(connection);
-    let insertedTemplates = 0;
-    for (const template of templates) {
-      if (await insertMissingTemplate(connection, template, createdBy)) insertedTemplates += 1;
-    }
-    const insertedSettings = await insertMissingSettings(connection, createdBy);
-    const updatedSettings = await updateExistingSettings(connection);
-    const updatedTemplateDisclaimers = await updateExistingTemplateDisclaimers(connection);
-    await connection.commit();
-
-    const after = await report(connection);
-    console.log("[public-toast] Sincronização aplicada:", {
-      migratedRows,
-      removedTemplates,
-      insertedTemplates,
-      insertedSettings: insertedSettings ? 1 : 0,
-      updatedSettings,
-      updatedTemplateDisclaimers,
-      after,
-    });
-  } catch (error) {
-    await connection.rollback().catch(() => undefined);
-    throw error;
+    console.log("[public-toast] Sincronização aplicada:", await syncPublicToastRecords(connection));
   } finally {
     await connection.end();
   }
 }
 
-main().catch(error => {
-  console.error("[public-toast] Falha na sincronização:", error);
-  process.exitCode = 1;
-});
+if (process.argv[1] && existsSync(process.argv[1]) && pathToFileURL(realpathSync(process.argv[1])).href === import.meta.url) {
+  main().catch(error => {
+    console.error("[public-toast] Falha na sincronização:", error);
+    process.exitCode = 1;
+  });
+}

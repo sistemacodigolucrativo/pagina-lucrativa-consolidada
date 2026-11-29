@@ -10,6 +10,7 @@ import {
   PUBLIC_TOAST_SETTINGS_TYPE,
   PUBLIC_TOAST_TEMPLATE_TYPE,
   normalizePublicToastSettings,
+  readPublicToastSettings,
   publicToastDefaultSettings,
   publicToastDefaultTemplates,
   type PublicToastSettings,
@@ -22,12 +23,15 @@ function parseDisclaimer(body?: string | null) {
   if (!body) return "";
   try { return (JSON.parse(body) as { disclaimer?: string }).disclaimer ?? ""; } catch { return body; }
 }
+function readSavedSettings(body?: string | null) {
+  try { return body ? readPublicToastSettings(JSON.parse(body)) : null; } catch { return null; }
+}
 function parseSettings(body?: string | null) {
   if (!body) return publicToastDefaultSettings;
-  try { return normalizePublicToastSettings(JSON.parse(body)); } catch { return publicToastDefaultSettings; }
+  try { return readSavedSettings(body) ?? { ...normalizePublicToastSettings(JSON.parse(body)), enabled: false }; } catch { return publicToastDefaultSettings; }
 }
 function Toggle({ checked, onChange, label, description }: { checked: boolean; onChange: (value: boolean) => void; label: string; description: string }) {
-  return <button type="button" onClick={() => onChange(!checked)} className="flex w-full items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/30 p-3 text-left transition hover:border-emerald-300/20 sm:p-4">
+  return <button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)} className="flex w-full items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/30 p-3 text-left transition hover:border-emerald-300/20 sm:p-4">
     <span className="min-w-0"><strong className="block text-sm font-medium text-white">{label}</strong><span className="mt-1 block text-xs leading-5 text-zinc-500">{description}</span></span>
     <span className={`relative h-7 w-12 shrink-0 rounded-full transition ${checked ? "bg-emerald-300" : "bg-zinc-700"}`}><span className={`absolute top-1 size-5 rounded-full bg-black transition ${checked ? "left-6" : "left-1"}`} /></span>
   </button>;
@@ -45,11 +49,12 @@ export default function AdminToast() {
   const [showArchived, setShowArchived] = useState(false);
   const [form, setForm] = useState<ToastForm>({ title: "", message: "", disclaimer: "", status: "draft" });
   const [settings, setSettings] = useState<PublicToastSettings>(publicToastDefaultSettings);
-  const seededRef = useRef(false);
   const settingsLoadedRef = useRef(false);
 
   const toastItems = useMemo(() => (content.data ?? []).filter(item => item.kind === "notice" && item.resourceCategory === PUBLIC_TOAST_CATEGORY && item.resourceType === PUBLIC_TOAST_TEMPLATE_TYPE), [content.data]);
-  const settingsItem = useMemo(() => (content.data ?? []).find(item => item.kind === "notice" && item.resourceCategory === PUBLIC_TOAST_CATEGORY && item.resourceType === PUBLIC_TOAST_SETTINGS_TYPE && item.status !== "archived"), [content.data]);
+  const settingsItems = useMemo(() => (content.data ?? []).filter(item => item.kind === "notice" && item.resourceCategory === PUBLIC_TOAST_CATEGORY && item.resourceType === PUBLIC_TOAST_SETTINGS_TYPE && item.status !== "archived"), [content.data]);
+  const settingsConflict = settingsItems.length > 1;
+  const settingsItem = settingsItems.length === 1 ? settingsItems[0] : undefined;
   const visibleItems = toastItems.filter(item => showArchived ? item.status === "archived" : item.status !== "archived");
   const activeCount = toastItems.filter(item => item.status === "published").length;
   const draftCount = toastItems.filter(item => item.status === "draft").length;
@@ -64,23 +69,20 @@ export default function AdminToast() {
   useEffect(() => {
     if (!settingsItem || settingsLoadedRef.current) return;
     settingsLoadedRef.current = true;
-    setSettings(parseSettings(settingsItem.body));
+    const parsed = parseSettings(settingsItem.body);
+    setSettings(settingsItem.status === "published" ? parsed : { ...parsed, enabled: false });
   }, [settingsItem]);
 
-  useEffect(() => {
-    if (!content.data || seededRef.current) return;
-    const hasTemplates = toastItems.length > 0;
-    const hasSettings = Boolean(settingsItem);
-    if (hasTemplates && hasSettings) return;
-    seededRef.current = true;
-    void (async () => {
-      try {
-        if (!hasTemplates) for (const model of publicToastDefaultTemplates) await seedCreate.mutateAsync({ kind: "notice", title: model.title, summary: model.message, body: JSON.stringify({ disclaimer: model.disclaimer }), resourceUrl: null, resourceCategory: PUBLIC_TOAST_CATEGORY, resourceType: PUBLIC_TOAST_TEMPLATE_TYPE, status: "published" });
-        if (!hasSettings) await seedCreate.mutateAsync({ kind: "notice", title: "Configuração do Toast", summary: "Configuração global do sistema de Toast.", body: JSON.stringify(publicToastDefaultSettings), resourceUrl: null, resourceCategory: PUBLIC_TOAST_CATEGORY, resourceType: PUBLIC_TOAST_SETTINGS_TYPE, status: "published" });
-        await refresh();
-      } catch { toast.error("Não foi possível preparar os modelos iniciais do Toast."); }
-    })();
-  }, [content.data, settingsItem, toastItems.length]);
+  async function initializeTemplates() {
+    if (!content.isSuccess || toastItems.length > 0 || busy) return;
+    try {
+      for (const model of publicToastDefaultTemplates) {
+        await seedCreate.mutateAsync({ kind: "notice", title: model.title, summary: model.message, body: JSON.stringify({ disclaimer: model.disclaimer }), resourceUrl: null, resourceCategory: PUBLIC_TOAST_CATEGORY, resourceType: PUBLIC_TOAST_TEMPLATE_TYPE, status: "draft" });
+      }
+      toast.success("Modelos iniciais criados como rascunhos.");
+    } catch { toast.error("Não foi possível preparar todos os modelos iniciais do Toast."); }
+    finally { await refresh(); }
+  }
 
   function toggleExpanded(id: number) {
     setExpandedIds(current => {
@@ -111,6 +113,7 @@ export default function AdminToast() {
     } catch (error) { toast.error(error instanceof Error ? error.message : "Não foi possível salvar o modelo."); }
   }
   async function saveSettings() {
+    if (!content.isSuccess || settingsConflict || busy) return;
     const normalized = normalizePublicToastSettings(settings); setSettings(normalized);
     const payload = { kind: "notice" as const, title: "Configuração do Toast", summary: "Configuração global do sistema de Toast.", body: JSON.stringify(normalized), resourceUrl: null, resourceCategory: PUBLIC_TOAST_CATEGORY, resourceType: PUBLIC_TOAST_SETTINGS_TYPE, status: "published" as const };
     try { if (settingsItem) await update.mutateAsync({ id: settingsItem.id, ...payload }); else await create.mutateAsync(payload); await refresh(); toast.success("Configurações do Toast salvas."); }
@@ -134,15 +137,17 @@ export default function AdminToast() {
 
     <section className="rounded-2xl border border-white/10 bg-zinc-950/75 p-4 shadow-xl sm:rounded-3xl sm:p-6">
       <span className="text-[10px] uppercase tracking-wider text-emerald-300">Comportamento global</span><h2 className="mt-1 text-lg font-semibold text-white sm:text-xl">Configurações do sistema</h2>
-      <div className="mt-4 grid gap-3 lg:grid-cols-2"><Toggle checked={settings.enabled} onChange={value => setSettings(c => ({ ...c, enabled: value }))} label="Sistema de Toast ativo" description="Liga ou desliga todas as notificações públicas sem excluir os modelos." /><Toggle checked={settings.showSimulationNotice} onChange={value => setSettings(c => ({ ...c, showSimulationNotice: value }))} label="Controle de Cabeçalho e Rodapé do Toast" description="Liga ou desliga a exibição do cabeçalho e do rodapé configuráveis do Toast." /></div>
+      <div className="mt-4 grid gap-3 lg:grid-cols-2"><Toggle checked={settings.enabled} onChange={value => setSettings(c => ({ ...c, enabled: value }))} label="Sistema de Toast ativo" description="Liga ou desliga todas as notificações públicas sem excluir os modelos." /><Toggle checked={settings.showSimulationNotice} onChange={value => setSettings(c => ({ ...c, showSimulationNotice: value }))} label="Controle de Cabeçalho e Rodapé do Toast" description="Liga ou desliga o cabeçalho e rodapé comerciais. O aviso de simulação permanece visível." /></div>
       <div className="mt-4 grid gap-3 lg:grid-cols-2"><label className="text-xs text-zinc-300 sm:text-sm">Mensagem de cabeçalho<input value={settings.headerMessage} maxLength={120} onChange={e => setSettings(c => ({ ...c, headerMessage: e.target.value }))} className="mt-2 w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-white" /></label><label className="text-xs text-zinc-300 sm:text-sm">Mensagem de rodapé<input value={settings.footerMessage} maxLength={500} onChange={e => setSettings(c => ({ ...c, footerMessage: e.target.value }))} className="mt-2 w-full rounded-xl border border-white/10 bg-black/60 px-4 py-3 text-white" /></label></div>
       <div className="mt-5 rounded-2xl border border-white/10 bg-black/20 p-3 sm:p-4"><span className="text-[10px] uppercase tracking-wider text-emerald-300">Paleta global do Toast</span><p className="mt-1 text-xs leading-5 text-zinc-500">Uma única definição é aplicada automaticamente a todos os modelos.</p><div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4"><ColorControl label="Cabeçalho" colorKey="headerColor" settings={settings} setSettings={setSettings} /><ColorControl label="Nome" colorKey="nameColor" settings={settings} setSettings={setSettings} /><ColorControl label="Mensagem" colorKey="messageColor" settings={settings} setSettings={setSettings} /><ColorControl label="Rodapé" colorKey="footerColor" settings={settings} setSettings={setSettings} /></div></div>
       <div className="mt-4 grid grid-cols-2 gap-3 xl:grid-cols-4"><label className="text-xs text-zinc-300">Primeira exibição (s)<input type="number" min={1} max={300} value={settings.initialDelaySeconds} onChange={e => setSettings(c => ({ ...c, initialDelaySeconds: Number(e.target.value) }))} className="mt-2 w-full rounded-xl border border-white/10 bg-black/60 px-3 py-3 text-white" /></label><label className="text-xs text-zinc-300">Intervalo mínimo (s)<input type="number" min={5} max={600} value={settings.intervalMinSeconds} onChange={e => setSettings(c => ({ ...c, intervalMinSeconds: Number(e.target.value) }))} className="mt-2 w-full rounded-xl border border-white/10 bg-black/60 px-3 py-3 text-white" /></label><label className="text-xs text-zinc-300">Intervalo máximo (s)<input type="number" min={5} max={900} value={settings.intervalMaxSeconds} onChange={e => setSettings(c => ({ ...c, intervalMaxSeconds: Number(e.target.value) }))} className="mt-2 w-full rounded-xl border border-white/10 bg-black/60 px-3 py-3 text-white" /></label><label className="text-xs text-zinc-300">Tempo visível (s)<input type="number" min={2} max={30} value={settings.visibleSeconds} onChange={e => setSettings(c => ({ ...c, visibleSeconds: Number(e.target.value) }))} className="mt-2 w-full rounded-xl border border-white/10 bg-black/60 px-3 py-3 text-white" /></label></div>
-      <button type="button" disabled={busy} onClick={() => void saveSettings()} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-300 px-5 py-3 text-sm font-semibold text-black sm:w-auto"><Save className="size-4" />Salvar configurações</button>
+      {settingsConflict ? <p role="alert" className="mt-3 text-xs text-amber-200">Existem configurações globais concorrentes. As notificações públicas estão pausadas; regularize os registros antes de salvar.</p> : settingsItem && (settingsItem.status !== "published" || !readSavedSettings(settingsItem.body)) ? <p role="alert" className="mt-3 text-xs text-amber-200">A configuração salva não está publicada ou contém valores inválidos. O Toast público permanece pausado; revise os campos e salve explicitamente.</p> : null}
+      <button type="button" disabled={busy || !content.isSuccess || settingsConflict} onClick={() => void saveSettings()} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-300 px-5 py-3 text-sm font-semibold text-black sm:w-auto"><Save className="size-4" />Salvar configurações</button>
     </section>
 
     <section className="rounded-2xl border border-white/10 bg-zinc-950/75 p-4 shadow-xl sm:rounded-3xl sm:p-6">
       <div className="mb-4 flex items-center justify-between gap-3"><div><span className="text-[10px] uppercase text-emerald-300">Biblioteca</span><h2 className="text-lg font-semibold text-white">Modelos cadastrados</h2></div><button type="button" onClick={() => { setShowArchived(v => !v); setExpandedIds(new Set()); closeInlineEditor(); }} className="rounded-xl border border-white/10 px-3 py-2 text-xs text-zinc-300">{showArchived ? "Ver ativos" : `Lixeira (${archivedCount})`}</button></div>
+      {content.isSuccess && toastItems.length === 0 ? <button type="button" disabled={busy} onClick={() => void initializeTemplates()} className="mb-3 rounded-xl border border-emerald-300/20 px-3 py-2 text-xs text-emerald-200 disabled:opacity-50">Preparar modelos iniciais como rascunhos</button> : null}
       <div className="space-y-2">{visibleItems.map(item => {
         const expanded = expandedIds.has(item.id);
         const inlineEditing = editingId === item.id || duplicateSourceId === item.id;
