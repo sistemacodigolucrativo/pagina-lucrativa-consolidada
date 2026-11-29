@@ -27,6 +27,7 @@ const settings = {
   summary: "Configuração global do sistema de Toast.",
   body: JSON.stringify({
     enabled: false,
+    showHeaderFooter: true,
     simulationLabel: "Simulação",
     showSimulationNotice: true,
     headerMessage: DEFAULT_HEADER_MESSAGE,
