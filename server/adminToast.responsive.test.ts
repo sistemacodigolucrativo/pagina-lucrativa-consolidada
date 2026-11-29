@@ -70,11 +70,14 @@ describe("admin Toast responsive UX", () => {
     expect(publicToastSystemSource).not.toContain("Decisão consciente");
   });
 
-  it("usa os textos comerciais atuais como padrão do Toast público", () => {
+  it("mantém valores iniciais transparentes e seguros sem ativação automática", () => {
     expect(publicToastSystemSource).toContain("Acontecendo agora 🕒");
-    expect(publicToastSystemSource).toContain("Esta atividade representa um evento registrado nos últimos minutos.");
+    expect(publicToastSystemSource).toContain("Exemplo de atividade simulada.");
+    expect(publicToastSystemSource).toContain("enabled: false");
     expect(publicToastSystemSource).not.toContain("Atividade ilustrativa");
-    expect(publicToastSystemSource).not.toContain("Demonstração ilustrativa — não representa uma atividade real.");
+    expect(source).toContain("O aviso de simulação permanece visível.");
+    expect(source).not.toContain("seededRef");
+    expect(source).toContain("Preparar modelos iniciais como rascunhos");
   });
 
 });
