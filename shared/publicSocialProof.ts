@@ -55,4 +55,4 @@ export function formatPublicSocialProof(entry: PublicSocialProofEntry): string {
   return `${entry.name}, de ${entry.city}, está conhecendo o Método Código Lucrativo.`;
 }
 
-export const publicSocialProofDisclaimer = "Demonstração ilustrativa — não representa uma compra real.";
+export const publicSocialProofDisclaimer = "Simulação — atividade fictícia, não representa uma compra real.";
