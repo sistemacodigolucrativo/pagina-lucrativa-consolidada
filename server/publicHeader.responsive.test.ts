@@ -136,10 +136,11 @@ describe("public responsive header and hero layout", () => {
     expect(appSource).not.toContain("PublicConversionCta");
     expect(appSource).toContain("<WouterRouter base={base}><AppRoutes /></WouterRouter>");
     expect(socialProofSource).toContain('isPublicSocialProofRoute(location)');
-    expect(socialProofSource).toContain('if (!settings.enabled || !isPublicSocialProofRoute(location) || templates.length === 0)');
+    expect(socialProofSource).toContain('if (!settings.enabled || templates.length === 0)');
     expect(socialProofSource).toContain('fetch(withAppBase("/api/public-toast-config")');
     expect(socialProofSource).toContain('setNotice(null)');
-    expect(socialProofSource).toContain('Math.min(settings.initialDelaySeconds * 1000, 4_000)');
+    expect(socialProofSource).toContain('scheduleNext(settings.initialDelaySeconds * 1000)');
+    expect(socialProofSource).not.toContain('Math.min(settings.initialDelaySeconds * 1000, 4_000)');
     expect(socialProofSource).not.toContain('createPortal');
     expect(socialProofSource).not.toContain('document.getElementById("public-social-proof-toast-slot")');
     expect(socialProofSource).not.toContain('toastSlot');
@@ -152,7 +153,8 @@ describe("public responsive header and hero layout", () => {
     expect(socialProofSource).toContain('displayedNamesRef');
     expect(socialProofSource).toContain('pickSessionName');
     expect(socialProofSource).toContain('displayedNames.clear()');
-    expect(socialProofSource).toContain('randomBetween(firstDelayMin, firstDelayMax)');
+    expect(socialProofSource).toContain('randomBetween(settings.intervalMinSeconds * 1000, settings.intervalMaxSeconds * 1000)');
+    expect(socialProofSource).toContain('settings.visibleSeconds * 1000');
     expect(socialProofSource).toContain('--public-toast-page-top');
     expect(socialProofSource).toContain('--public-toast-page-left');
     expect(socialProofSource).toContain('--public-toast-page-width');
