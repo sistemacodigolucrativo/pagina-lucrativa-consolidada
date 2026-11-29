@@ -7,8 +7,9 @@ Este script atende somente /srv/pagina-lucrativa-vdi, pagina-lucrativa-vdi.servi
 Copie scripts/deploy-vdi.sh para /root/atualizar-pagina-lucrativa.sh por meio de acesso autenticado ao GitHub. Execute como root:
 
     bash /root/atualizar-pagina-lucrativa.sh --status
-    bash /root/atualizar-pagina-lucrativa.sh --check
-    bash /root/atualizar-pagina-lucrativa.sh --deploy SHA_COMPLETO_DA_MAIN
+    bash /root/atualizar-pagina-lucrativa.sh --check && bash /root/atualizar-pagina-lucrativa.sh --deploy
+
+O --check registra os SHAs instalado e remoto em arquivo privado de root, válido por 30 minutos. O --deploy consome esse registro uma única vez, repete todas as verificações e exige que ambos os SHAs continuem iguais. Se a main mudou, houve conflito, o registro expirou ou existem migrações pendentes, o deploy é bloqueado. Uma nova checagem de código ou tentativa de migração invalida o registro anterior. O SHA explícito continua opcional, mas deve coincidir com o registro. Após falha, execute --check novamente. O --check-db não autoriza deploy de código.
 
 A autenticação Git usa os mecanismos já disponíveis na VPS; nunca coloque tokens no script ou na URL. A simulação usa clone temporário isolado, verifica o SHA de produção, a ancestralidade da main e conflitos. Não modifica arquivos da aplicação. Não execute simultaneamente atualizações manuais, workers ou outro deploy. O lock protege apenas instâncias deste script.
 

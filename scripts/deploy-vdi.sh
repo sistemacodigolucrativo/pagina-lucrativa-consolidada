@@ -24,6 +24,8 @@ SERVICE = "pagina-lucrativa-vdi.service"
 REMOTE = "https://github.com/sistemacodigolucrativo/pagina-lucrativa-consolidada.git"
 BACKUPS = Path("/root/pagina-vdi-deploy-backups")
 STATE = Path("/root/pagina-vdi-deploy-state")
+CHECK_PLAN = STATE / "checked-code.json"
+CHECK_TTL = 1800
 STAMP = PROD / ".deployed-sha"
 DB = "pagina_lucrativa_vdi"
 LOCAL = "http://127.0.0.1:3101/healthz"
@@ -359,6 +361,38 @@ def atomic_json(path, data):
         os.fsync(f.fileno())
     os.replace(temp, path)
 
+def invalidate_check():
+    if STATE.exists() or STATE.is_symlink():
+        secure_dir(STATE)
+        CHECK_PLAN.unlink(missing_ok=True)
+
+def record_check(installed, target):
+    secure_dir(STATE)
+    atomic_json(CHECK_PLAN, {"base": installed, "target": target, "checked_at": int(time.time())})
+
+def consume_check():
+    if not STATE.exists() or STATE.is_symlink():
+        fail("Sem verificação válida. Execute --check primeiro.")
+    secure_dir(STATE)
+    if not regular(CHECK_PLAN):
+        fail("Sem verificação válida. Execute --check primeiro.")
+    info = CHECK_PLAN.stat()
+    if info.st_uid != 0 or stat.S_IMODE(info.st_mode) != 0o600:
+        fail("Registro de verificação não é privado.")
+    try:
+        checked = json.loads(CHECK_PLAN.read_text())
+    finally:
+        CHECK_PLAN.unlink()
+    if (not isinstance(checked, dict)
+            or not isinstance(checked.get("base"), str)
+            or not SHA.fullmatch(checked["base"])
+            or not isinstance(checked.get("target"), str)
+            or not SHA.fullmatch(checked["target"])
+            or type(checked.get("checked_at")) is not int
+            or not 0 <= time.time() - checked["checked_at"] <= CHECK_TTL):
+        fail("Verificação inválida ou expirada. Execute --check novamente.")
+    return checked
+
 def copy_file(src, dest):
     dest.parent.mkdir(parents=True, exist_ok=True)
     run("cp", "-a", "--", src, dest)
@@ -508,7 +542,8 @@ def main():
     modes.add_argument("--status", action="store_true")
     modes.add_argument("--check", action="store_true")
     modes.add_argument("--check-db", action="store_true")
-    modes.add_argument("--deploy", metavar="SHA")
+    modes.add_argument("--deploy", nargs="?", const="checked", metavar="SHA",
+                       help="Publica o SHA validado por --check (SHA explícito opcional).")
     modes.add_argument("--deploy-db", nargs=3, metavar=("SHA", "SQL", "SHA256"))
     modes.add_argument("--backup", action="store_true")
     args = parser.parse_args()
@@ -518,7 +553,13 @@ def main():
     signal.signal(signal.SIGINT, interrupted)
     with open("/run/lock/pagina-lucrativa-vdi-deploy.lock", "a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        # Invalida simulações anteriores antes de qualquer nova checagem ou migração.
+        if args.check or args.deploy_db:
+            invalidate_check()
+        checked = consume_check() if args.deploy is not None else None
         installed = verify_layout()
+        if checked is not None and checked["base"] != installed:
+            fail("A versão instalada mudou. Execute --check novamente.")
         url = runtime()
         verify_database(url)
         health()
@@ -541,13 +582,21 @@ def main():
                 fail("Conflitos encontrados. Nenhuma publicação autorizada.")
             if args.check or args.check_db:
                 print("SIMULAÇÃO: não altera produção nem banco.")
-                if any(not done for _, _, done in migrations):
+                pending = any(not done for _, _, done in migrations)
+                if pending:
                     print("Código bloqueado até a aplicação individual das migrações.")
+                    if args.check:
+                        fail("Migrações pendentes; consulte --check-db.")
+                if args.check:
+                    record_check(installed, target)
+                    print("SHA validado por 30 minutos; execute --deploy.")
                 return
-            expected = args.deploy or args.deploy_db[0]
+            expected = checked["target"] if checked is not None else args.deploy_db[0]
+            if checked is not None and args.deploy != "checked" and args.deploy != expected:
+                fail("SHA informado difere da verificação. Execute --check novamente.")
             if not SHA.fullmatch(expected) or expected != target:
                 fail("Main mudou ou SHA inválido. Execute --check novamente.")
-            if args.deploy:
+            if checked is not None:
                 deploy_code(repo, target, installed, work, changes, migrations, url)
             else:
                 _, relative, checksum = args.deploy_db
