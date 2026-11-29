@@ -6,6 +6,8 @@ const source = readFileSync(resolve(process.cwd(), "client/src/pages/AdminToast.
 const sonnerSource = readFileSync(resolve(process.cwd(), "client/src/components/ui/sonner.tsx"), "utf8");
 const cssSource = readFileSync(resolve(process.cwd(), "client/src/index.css"), "utf8");
 const publicToastSystemSource = readFileSync(resolve(process.cwd(), "shared/publicToastSystem.ts"), "utf8");
+const publicToastSource = readFileSync(resolve(process.cwd(), "client/src/components/PublicSocialProofToast.tsx"), "utf8");
+const toastCssSource = readFileSync(resolve(process.cwd(), "client/src/components/PublicSocialProofToast.css"), "utf8");
 
 describe("admin Toast responsive UX", () => {
   it("edits and duplicates directly inside the selected Toast card", () => {
@@ -78,6 +80,25 @@ describe("admin Toast responsive UX", () => {
     expect(source).toContain("O aviso de simulação permanece visível.");
     expect(source).not.toContain("seededRef");
     expect(source).toContain("Preparar modelos iniciais como rascunhos");
+  });
+
+  it("uses one renderer for preview and public notifications, keeping disclosure independent", () => {
+    expect(publicToastSource).toContain("notice.headerMessage ?? settings.headerMessage");
+    expect(publicToastSource).toContain("notice.footerMessage ?? settings.footerMessage");
+    expect(publicToastSource).toContain("notice.showHeaderFooter ?? settings.showSimulationNotice");
+    expect(publicToastSource).toContain('<span className="public-social-proof-toast-disclosure">{publicSocialProofDisclaimer}</span>');
+    expect(publicToastSource).not.toContain("forceSimulationNotice");
+    expect(publicToastSource).not.toContain("publicToastDefaultTemplates");
+    expect(toastCssSource).toContain("max-height: none !important");
+  });
+
+  it("refreshes configuration without cache and stops on failure", () => {
+    expect(publicToastSource).toContain('cache: "no-store"');
+    expect(publicToastSource).toContain("readPublicToastResponse(await response.json())");
+    expect(publicToastSource).toContain("setConfiguration(null)");
+    expect(publicToastSource).toContain("controller?.abort()");
+    expect(publicToastSource).toContain("clearTimers()");
+    expect(publicToastSource).toContain("JSON.stringify(current) === JSON.stringify(next)");
   });
 
 });
