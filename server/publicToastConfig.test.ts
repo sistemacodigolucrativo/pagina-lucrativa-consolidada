@@ -119,16 +119,33 @@ describe("Toast — configuration authority", () => {
     expect(readPublicToastSettings({ ...settings, simulationLabel: "Compra real" })).toBeNull();
   });
 
-  it("preserves commercial texts and the selected label while respecting the visibility toggle", () => {
-    const configured = { ...settings, showSimulationNotice: true, simulationLabel: publicToastSimulationLabels[2] };
+  it("keeps the simulation label while independently toggling disclosure and configured texts", () => {
+    const configured = { ...settings, showHeaderFooter: true, showSimulationNotice: true, simulationLabel: publicToastSimulationLabels[2] };
     expect(getPublicToastPresentation(configured)).toEqual({
       simulationLabel: configured.simulationLabel,
+      showSimulationNotice: true,
       headerMessage: configured.headerMessage,
       footerMessage: configured.footerMessage,
     });
     expect(getPublicToastPresentation({ ...configured, showSimulationNotice: false })).toEqual({
-      simulationLabel: configured.simulationLabel, headerMessage: "", footerMessage: "",
+      simulationLabel: configured.simulationLabel,
+      showSimulationNotice: false,
+      headerMessage: configured.headerMessage,
+      footerMessage: configured.footerMessage,
     });
+    expect(getPublicToastPresentation({ ...configured, showHeaderFooter: false })).toEqual({
+      simulationLabel: configured.simulationLabel,
+      showSimulationNotice: true,
+      headerMessage: "",
+      footerMessage: "",
+    });
+  });
+
+  it("migrates old records by preserving the previous header/footer visibility setting", () => {
+    const { showHeaderFooter, ...legacy } = settings;
+    expect(readPublicToastSettings({ ...legacy, showSimulationNotice: false })?.showHeaderFooter).toBe(false);
+    expect(readPublicToastSettings({ ...legacy, showSimulationNotice: true })?.showHeaderFooter).toBe(true);
+    expect(readPublicToastSettings({ ...legacy, showSimulationNotice: false, showHeaderFooter: true })?.showHeaderFooter).toBe(true);
   });
 
   it("does not display or mutate the misleading legacy footer", () => {
@@ -144,6 +161,7 @@ describe("Toast — configuration authority", () => {
     expect(readPublicToastSettings({ ...settings, intervalMaxSeconds: 10 })).toBeNull();
     expect(readPublicToastSettings({ ...settings, visibleSeconds: Infinity })).toBeNull();
     expect(readPublicToastSettings({ ...settings, headerColor: "invalid" })).toBeNull();
+    expect(readPublicToastSettings({ ...settings, showHeaderFooter: "yes" })).toBeNull();
     expect(readPublicToastResponse({ settings, templates: [] })).toEqual({ settings, templates: [] });
     expect(readPublicToastResponse({ settings, templates: [{ message: "incomplete" }] })).toBeNull();
     expect(readPublicToastResponse({ settings: null, templates: [] })).toBeNull();

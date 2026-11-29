@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useLocation } from "wouter";
 import "./PublicSocialProofToast.css";
-import { isPublicSocialProofRoute, randomBetween } from "@shared/publicSocialProof";
+import { isPublicSocialProofRoute, publicSocialProofDisclaimer, randomBetween } from "@shared/publicSocialProof";
 import {
   normalizePublicToastSettings,
   getPublicToastPresentation,
@@ -23,6 +23,7 @@ type ActiveNotice = {
   displayName: string;
   key: number;
   showHeaderFooter?: boolean;
+  showSimulationNotice?: boolean;
   simulationLabel?: PublicToastSettings["simulationLabel"];
   headerMessage?: string;
   footerMessage?: string;
@@ -35,6 +36,7 @@ const CONFIG_TIMEOUT_MS = 5_000;
 type PublicToastPreviewDetail = {
   message: string;
   disclaimer?: string;
+  showHeaderFooter?: boolean;
   showSimulationNotice?: boolean;
   simulationLabel?: PublicToastSettings["simulationLabel"];
   headerMessage?: string;
@@ -171,6 +173,7 @@ export default function PublicSocialProofToast() {
       const rendered = renderTemplate(detail.message.trim());
       const previewSettings = normalizePublicToastSettings({
         ...settings,
+        showHeaderFooter: detail.showHeaderFooter ?? settings.showHeaderFooter,
         showSimulationNotice: detail.showSimulationNotice ?? settings.showSimulationNotice,
         simulationLabel: detail.simulationLabel ?? settings.simulationLabel,
         headerMessage: detail.headerMessage ?? settings.headerMessage,
@@ -184,7 +187,8 @@ export default function PublicSocialProofToast() {
       setNotice({
         ...rendered,
         key: Date.now(),
-        showHeaderFooter: previewSettings.showSimulationNotice,
+        showHeaderFooter: previewSettings.showHeaderFooter,
+        showSimulationNotice: previewSettings.showSimulationNotice,
         simulationLabel: previewSettings.simulationLabel,
         headerMessage: previewSettings.headerMessage,
         footerMessage: previewSettings.footerMessage,
@@ -293,8 +297,9 @@ export default function PublicSocialProofToast() {
   }, [notice, location]);
 
   if (!notice || (isPublicSocialProofRoute(location) && (!configuration?.settings?.enabled || templates.length === 0))) return null;
-  const { simulationLabel, headerMessage, footerMessage } = getPublicToastPresentation({
-    showSimulationNotice: notice.showHeaderFooter ?? settings.showSimulationNotice,
+  const { simulationLabel, showSimulationNotice, headerMessage, footerMessage } = getPublicToastPresentation({
+    showHeaderFooter: notice.showHeaderFooter ?? settings.showHeaderFooter,
+    showSimulationNotice: notice.showSimulationNotice ?? settings.showSimulationNotice,
     simulationLabel: notice.simulationLabel ?? settings.simulationLabel,
     headerMessage: notice.headerMessage ?? settings.headerMessage,
     footerMessage: notice.footerMessage ?? settings.footerMessage,
@@ -312,6 +317,7 @@ export default function PublicSocialProofToast() {
       {headerMessage ? <span className="public-social-proof-toast-kicker">{headerMessage}</span> : null}
       <strong><span className="public-social-proof-toast-disclosure">{simulationLabel}: </span>{colorizedMessage(notice.message, notice.displayName, colors.nameColor)}</strong>
       {footerMessage ? <small>{footerMessage}</small> : null}
+      {showSimulationNotice ? <small>{publicSocialProofDisclaimer}</small> : null}
     </span>
   </aside>;
   return toast;

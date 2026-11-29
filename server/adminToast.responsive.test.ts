@@ -77,7 +77,7 @@ describe("admin Toast responsive UX", () => {
     expect(publicToastSystemSource).toContain("Exemplo de atividade simulada.");
     expect(publicToastSystemSource).toContain("enabled: false");
     expect(publicToastSystemSource).not.toContain("Atividade ilustrativa");
-    expect(source).toContain("O aviso de simulação permanece visível.");
+    expect(source).toContain("A identificação Simulação permanece visível mesmo com o aviso complementar desligado.");
     expect(source).not.toContain("seededRef");
     expect(source).toContain("Preparar modelos iniciais como rascunhos");
   });
@@ -85,12 +85,15 @@ describe("admin Toast responsive UX", () => {
   it("uses one renderer for preview and public notifications, keeping disclosure independent", () => {
     expect(publicToastSource).toContain("notice.headerMessage ?? settings.headerMessage");
     expect(publicToastSource).toContain("notice.footerMessage ?? settings.footerMessage");
-    expect(publicToastSource).toContain("notice.showHeaderFooter ?? settings.showSimulationNotice");
+    expect(publicToastSource).toContain("notice.showHeaderFooter ?? settings.showHeaderFooter");
+    expect(publicToastSource).toContain("notice.showSimulationNotice ?? settings.showSimulationNotice");
     expect(publicToastSource).toContain('<strong><span className="public-social-proof-toast-disclosure">{simulationLabel}: </span>');
-    expect(publicToastSource).not.toContain("publicSocialProofDisclaimer");
+    expect(publicToastSource).toContain("publicSocialProofDisclaimer");
     expect(publicToastSource).toContain("getPublicToastPresentation({");
     expect(source).toContain("simulationLabel: settings.simulationLabel");
-    expect(source).toContain("Identificação da simulação");
+    expect(source).not.toContain("Identificação da simulação<select");
+    expect(source).toContain('label="Exibir cabeçalho e rodapé"');
+    expect(source).toContain('label="Exibir aviso adicional de simulação"');
     expect(source).toContain("isLegacyPublicToastFooter(settings.footerMessage)");
     expect(publicToastSource).not.toContain("forceSimulationNotice");
     expect(publicToastSource).not.toContain("publicToastDefaultTemplates");

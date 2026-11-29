@@ -12,6 +12,7 @@ export type PublicToastSimulationLabel = (typeof publicToastSimulationLabels)[nu
 export type PublicToastSettings = {
   simulationLabel: PublicToastSimulationLabel;
   enabled: boolean;
+  showHeaderFooter: boolean;
   showSimulationNotice: boolean;
   headerMessage: string;
   footerMessage: string;
@@ -31,6 +32,7 @@ export const PUBLIC_TOAST_SETTINGS_TYPE = "social-proof-settings";
 
 export const publicToastDefaultSettings: PublicToastSettings = {
   enabled: false,
+  showHeaderFooter: true,
   simulationLabel: publicToastSimulationLabels[0],
   showSimulationNotice: true,
   headerMessage: "Acontecendo agora 🕒",
@@ -77,13 +79,19 @@ function normalizeColor(value: unknown, fallback: string) {
 }
 
 export function normalizePublicToastSettings(value: Partial<PublicToastSettings> | null | undefined): PublicToastSettings {
-  const next = { ...publicToastDefaultSettings, ...(value ?? {}) };
+  const showHeaderFooter = typeof value?.showHeaderFooter === "boolean"
+    ? value.showHeaderFooter
+    : typeof value?.showSimulationNotice === "boolean"
+      ? value.showSimulationNotice
+      : publicToastDefaultSettings.showHeaderFooter;
+  const next = { ...publicToastDefaultSettings, ...(value ?? {}), showHeaderFooter };
   const initialDelaySeconds = Math.max(1, Math.min(300, Number(next.initialDelaySeconds) || publicToastDefaultSettings.initialDelaySeconds));
   const intervalMinSeconds = Math.max(5, Math.min(600, Number(next.intervalMinSeconds) || publicToastDefaultSettings.intervalMinSeconds));
   const intervalMaxSeconds = Math.max(intervalMinSeconds, Math.min(900, Number(next.intervalMaxSeconds) || publicToastDefaultSettings.intervalMaxSeconds));
   const visibleSeconds = Math.max(2, Math.min(30, Number(next.visibleSeconds) || publicToastDefaultSettings.visibleSeconds));
   return {
     enabled: Boolean(next.enabled),
+    showHeaderFooter: Boolean(next.showHeaderFooter),
     simulationLabel: publicToastSimulationLabels.includes(next.simulationLabel) ? next.simulationLabel : publicToastDefaultSettings.simulationLabel,
     showSimulationNotice: Boolean(next.showSimulationNotice),
     headerMessage: String(next.headerMessage ?? publicToastDefaultSettings.headerMessage).trim().slice(0, 120),
@@ -104,6 +112,7 @@ export function readPublicToastSettings(value: unknown): PublicToastSettings | n
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const settings = value as Record<string, unknown>;
   if (typeof settings.enabled !== "boolean" || typeof settings.showSimulationNotice !== "boolean") return null;
+  if (settings.showHeaderFooter !== undefined && typeof settings.showHeaderFooter !== "boolean") return null;
   // Older persisted records predate this field; only that missing field has a safe compatibility default.
   if (settings.simulationLabel !== undefined && !publicToastSimulationLabels.some(label => label === settings.simulationLabel)) return null;
   for (const key of ["headerMessage", "footerMessage"]) {
@@ -147,10 +156,11 @@ export function isLegacyPublicToastFooter(value: string): boolean {
 }
 
 /** Keep commercial copy under admin control; never display the known misleading legacy seed. */
-export function getPublicToastPresentation(settings: Pick<PublicToastSettings, "showSimulationNotice" | "headerMessage" | "footerMessage" | "simulationLabel">) {
+export function getPublicToastPresentation(settings: Pick<PublicToastSettings, "showHeaderFooter" | "showSimulationNotice" | "headerMessage" | "footerMessage" | "simulationLabel">) {
   return {
     simulationLabel: settings.simulationLabel,
-    headerMessage: settings.showSimulationNotice ? settings.headerMessage : "",
-    footerMessage: settings.showSimulationNotice && !isLegacyPublicToastFooter(settings.footerMessage) ? settings.footerMessage : "",
+    showSimulationNotice: settings.showSimulationNotice,
+    headerMessage: settings.showHeaderFooter ? settings.headerMessage : "",
+    footerMessage: settings.showHeaderFooter && !isLegacyPublicToastFooter(settings.footerMessage) ? settings.footerMessage : "",
   };
 }
