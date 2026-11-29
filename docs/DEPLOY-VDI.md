@@ -13,7 +13,7 @@ O --check registra os SHAs instalado e remoto em arquivo privado de root, válid
 
 A autenticação Git usa os mecanismos já disponíveis na VPS; nunca coloque tokens no script ou na URL. A simulação usa clone temporário isolado, verifica o SHA de produção, a ancestralidade da main e conflitos. Não modifica arquivos da aplicação. Não execute simultaneamente atualizações manuais, workers ou outro deploy. O lock protege apenas instâncias deste script.
 
-O deploy prepara o build em /tmp, testa sem credenciais de produção, reproduz o bind loopback, faz dump lógico e backup de arquivos, atualiza arquivos modificados/novos no caminho existente, sincroniza somente diretórios gerados dist e node_modules (este último apenas se dependências mudarem), reinicia exclusivamente o serviço VDI, valida os endpoints e registra o SHA. Exclusões, alterações em arquivos protegidos, divergências locais e tipos especiais são bloqueados. Não move a instalação nem cria novos caminhos públicos.
+O deploy prepara o build em /tmp, testa sem credenciais de produção e sem prefixo de implantação (VITE_DEV_PREFIX vazio), compila exclusivamente com VITE_DEV_PREFIX=/vdi conforme o histórico da VPS, informa o progresso de cada etapa, reproduz o bind loopback, faz dump lógico e backup de arquivos, atualiza arquivos modificados/novos no caminho existente, sincroniza somente diretórios gerados dist e node_modules (este último apenas se dependências mudarem), reinicia exclusivamente o serviço VDI, valida os endpoints e registra o SHA. Exclusões, alterações em arquivos protegidos, divergências locais e tipos especiais são bloqueados. Não move a instalação nem cria novos caminhos públicos.
 
 ## Banco de dados: operação independente
 

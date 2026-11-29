@@ -291,6 +291,7 @@ def stage_build(repo, target, work, dependencies_changed):
     entries = git_tree(repo, target)
     if any(entry[0] not in ("100644", "100755") for entry in entries.values()):
         fail("Árvore remota contém symlink/submódulo; revisão exigida.")
+    print("[BUILD] Extraindo código do SHA aprovado...", flush=True)
     archive = work / "source.tar"
     run("git", "archive", "--format=tar", "-o", archive, target, cwd=repo)
     run("tar", "-xf", archive, "-C", stage)
@@ -299,17 +300,22 @@ def stage_build(repo, target, work, dependencies_changed):
         if build_input(path) and blob_id(safe_path(stage, path)) != entry[2]:
             fail("Fonte de build não corresponde ao Git: " + path)
     if not dependencies_changed:
+        print("[BUILD] Copiando dependências existentes para o ambiente isolado...", flush=True)
         run("cp", "-a", "--reflink=auto", PROD / "node_modules", stage / "node_modules")
+    print("[BUILD] Preparando permissões do ambiente isolado...", flush=True)
     run("chown", "-R", USER + ":" + USER, stage)
-    def pnpm(*args):
+    def pnpm(*args, prefix=""):
+        # Conforme o histórico da VPS: testes na raiz, prefixo somente no build.
+        print("[BUILD] pnpm " + " ".join(args) + " | prefixo: " + (prefix or "/"), flush=True)
         run("runuser", "-u", USER, "--", "env", "-i", "HOME=/home/ubuntu",
-            "PATH=/usr/local/bin:/usr/bin:/bin", "CI=true", "VITE_DEV_PREFIX=/vdi",
+            "PATH=/usr/local/bin:/usr/bin:/bin", "CI=true", "VITE_DEV_PREFIX=" + prefix,
             "corepack", "pnpm", *args, cwd=stage)
     if dependencies_changed:
         pnpm("install", "--frozen-lockfile")
     pnpm("check")
     pnpm("test")
-    pnpm("build")
+    pnpm("build", prefix="/vdi")
+    print("[BUILD] Validando bind loopback e prefixo compilado...", flush=True)
     # Reproduz exclusivamente a adaptação de bind da instalação existente.
     entry = stage / "dist/index.js"
     if not regular(entry):
@@ -425,6 +431,7 @@ def deploy_code(repo, target, installed, work, changes, migrations, url):
             fail("Build modificou arquivo versionado ou arquivo ausente: " + path)
     if STAMP.read_text().strip() != installed or plan(repo, installed, target)[2]:
         fail("Produção mudou durante preparação.")
+    print("[DEPLOY] Testes e build aprovados. Preparando backups...", flush=True)
     b = new_backup(installed, target, "codigo")
     backup_db(b, url)
     copy_file(STAMP, b / ".deployed-sha")
@@ -444,6 +451,7 @@ def deploy_code(repo, target, installed, work, changes, migrations, url):
     changed = False
     created_dirs = []
     try:
+        print("[DEPLOY] Parando exclusivamente o serviço VDI para publicar...", flush=True)
         stopped = True
         stop_service()
         changed = True
@@ -465,7 +473,9 @@ def deploy_code(repo, target, installed, work, changes, migrations, url):
                 fail("Falha de verificação pós-cópia: " + path)
         if deps:
             sync_generated(stage / "node_modules", PROD / "node_modules")
+        print("[DEPLOY] Sincronizando dist...", flush=True)
         sync_generated(stage / "dist", PROD / "dist")
+        print("[DEPLOY] Iniciando serviço VDI e verificando saúde...", flush=True)
         start_service()
         with STAMP.open("w") as f:
             f.write(target + "\n")

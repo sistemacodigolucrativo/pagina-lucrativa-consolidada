@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { getSessionCookieOptions } from "./cookies";
 
 function request(protocol: "http" | "https", forwardedProto?: string) {
@@ -27,6 +27,15 @@ describe("getSessionCookieOptions", () => {
       sameSite: "none",
       secure: true,
     });
+  });
+
+  it("isolates production VDI sessions under /vdi", () => {
+    vi.stubEnv("VITE_DEV_PREFIX", "/vdi");
+    try {
+      expect(getSessionCookieOptions(request("https"))).toMatchObject({ path: "/vdi", secure: true, sameSite: "none" });
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("isolates development sessions under the /dev path", () => {
