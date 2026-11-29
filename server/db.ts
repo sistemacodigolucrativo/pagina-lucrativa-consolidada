@@ -1074,10 +1074,23 @@ function formatSlugAsPublicName(slug: string) {
     .join(" ") || slug;
 }
 
+function removePublicAdministratorLabel(value: string) {
+  // Roles are internal metadata, not part of the public presenter's name.
+  if (!/\badministrador(?:a)?\b/i.test(value)) return value.trim();
+  return value
+    .replace(/\(\s*administrador(?:a)?\s*\)|\[\s*administrador(?:a)?\s*\]|\badministrador(?:a)?\b/gi, " ")
+    .replace(/\s+/g, " ")
+    .replace(/^[\s:|–—-]+|[\s:|–—-]+$/g, "")
+    .trim();
+}
+
 export function resolvePublicAffiliateDisplayName(name: string | null | undefined, slug: string) {
   const trimmedName = name?.trim();
-  if (trimmedName && !GENERIC_PUBLIC_PROFILE_NAMES.has(normalizePublicProfileName(trimmedName))) return trimmedName;
-  return formatSlugAsPublicName(slug);
+  if (trimmedName && !GENERIC_PUBLIC_PROFILE_NAMES.has(normalizePublicProfileName(trimmedName))) {
+    const publicName = removePublicAdministratorLabel(trimmedName);
+    if (publicName) return publicName;
+  }
+  return removePublicAdministratorLabel(formatSlugAsPublicName(slug)) || "Perfil público";
 }
 
 export async function getPublicAffiliateProfile(slug: string) {
