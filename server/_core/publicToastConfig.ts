@@ -4,9 +4,7 @@ import {
   PUBLIC_TOAST_CATEGORY,
   PUBLIC_TOAST_SETTINGS_TYPE,
   PUBLIC_TOAST_TEMPLATE_TYPE,
-  normalizePublicToastSettings,
-  publicToastDefaultSettings,
-  publicToastDefaultTemplates,
+  readPublicToastSettings,
   type PublicToastTemplate,
 } from "@shared/publicToastSystem";
 
@@ -14,18 +12,18 @@ function parseDisclaimer(body?: string | null) {
   if (!body) return "";
   try {
     const parsed = JSON.parse(body) as { disclaimer?: string };
-    return parsed.disclaimer ?? "";
+    return typeof parsed?.disclaimer === "string" ? parsed.disclaimer : "";
   } catch {
     return body;
   }
 }
 
 function parseSettings(body?: string | null) {
-  if (!body) return publicToastDefaultSettings;
+  if (!body) return null;
   try {
-    return normalizePublicToastSettings(JSON.parse(body));
+    return readPublicToastSettings(JSON.parse(body));
   } catch {
-    return publicToastDefaultSettings;
+    return null;
   }
 }
 
@@ -33,6 +31,7 @@ export function registerPublicToastConfig(app: Express, appPrefix = "") {
   const paths = Array.from(new Set(["/api/public-toast-config", appPrefix ? `${appPrefix}/api/public-toast-config` : null].filter((value): value is string => Boolean(value))));
   for (const path of paths) {
     app.get(path, async (_req, res) => {
+      res.set("Cache-Control", "no-store");
       try {
         const content = await getAdminContent();
         const templates: PublicToastTemplate[] = content
@@ -45,13 +44,15 @@ export function registerPublicToastConfig(app: Express, appPrefix = "") {
           }))
           .filter(item => item.message.trim().length > 0);
         const settingsItem = content.find(item => item.kind === "notice" && item.resourceCategory === PUBLIC_TOAST_CATEGORY && item.resourceType === PUBLIC_TOAST_SETTINGS_TYPE && item.status !== "archived");
-        res.json({
-          templates: templates.length ? templates : publicToastDefaultTemplates,
-          settings: parseSettings(settingsItem?.body),
-        });
+        const settings = settingsItem?.status === "published" ? parseSettings(settingsItem.body) : null;
+        if (!settings) {
+          res.status(503).json({ templates: [], settings: null });
+          return;
+        }
+        res.json({ templates, settings });
       } catch (error) {
         console.warn("[PublicToast] Failed to load admin configuration:", error);
-        res.json({ templates: publicToastDefaultTemplates, settings: publicToastDefaultSettings });
+        res.status(503).json({ templates: [], settings: null });
       }
     });
   }
