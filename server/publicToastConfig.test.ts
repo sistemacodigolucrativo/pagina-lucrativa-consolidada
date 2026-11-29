@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Express, Request, RequestHandler, Response } from "express";
-import { getAdminContent } from "./db";
+import { getPublicToastContent } from "./db";
 import { registerPublicToastConfig } from "./_core/publicToastConfig";
 import {
   PUBLIC_TOAST_CATEGORY,
@@ -11,7 +11,7 @@ import {
   readPublicToastSettings,
 } from "../shared/publicToastSystem";
 
-vi.mock("./db", () => ({ getAdminContent: vi.fn() }));
+vi.mock("./db", () => ({ getPublicToastContent: vi.fn() }));
 
 const settings = {
   ...publicToastDefaultSettings,
@@ -36,7 +36,7 @@ function model(id: number, status = "published", summary = "{{nome}} exemplo") {
   return { id, kind: "notice", resourceCategory: PUBLIC_TOAST_CATEGORY, resourceType: PUBLIC_TOAST_TEMPLATE_TYPE, status, title: "Modelo " + id, summary, body: JSON.stringify({ disclaimer: "Legado" }) };
 }
 function rows(...items: object[]) {
-  vi.mocked(getAdminContent).mockResolvedValue(items as Awaited<ReturnType<typeof getAdminContent>>);
+  vi.mocked(getPublicToastContent).mockResolvedValue(items as Awaited<ReturnType<typeof getPublicToastContent>>);
 }
 
 async function requestConfig(path = "/api/public-toast-config") {
@@ -85,8 +85,13 @@ describe("Toast — configuration authority", () => {
     }
   });
 
+  it("fails closed when competing settings records exist without discarding either", async () => {
+    rows(settingsRecord(), { ...settingsRecord({ ...settings, enabled: false }), id: 9 }, model(2));
+    expect(await requestConfig()).toMatchObject({ status: 503, body: { settings: null, templates: [] } });
+  });
+
   it("fails closed on database errors", async () => {
-    vi.mocked(getAdminContent).mockRejectedValue(new Error("DB unavailable"));
+    vi.mocked(getPublicToastContent).mockRejectedValue(new Error("DB unavailable"));
     const result = await requestConfig();
     expect(result.status).toBe(503);
     expect(result.body).toEqual({ settings: null, templates: [] });
