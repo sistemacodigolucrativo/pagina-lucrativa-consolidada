@@ -169,20 +169,26 @@ export default function PublicSocialProofToast() {
       if (!detail?.message?.trim()) return;
       if (previewDismissRef.current !== undefined) window.clearTimeout(previewDismissRef.current);
       const rendered = renderTemplate(detail.message.trim());
+      const previewSettings = normalizePublicToastSettings({
+        ...settings,
+        showSimulationNotice: detail.showSimulationNotice ?? settings.showSimulationNotice,
+        headerMessage: detail.headerMessage ?? settings.headerMessage,
+        footerMessage: detail.footerMessage ?? settings.footerMessage,
+        headerColor: detail.headerColor ?? settings.headerColor,
+        nameColor: detail.nameColor ?? settings.nameColor,
+        messageColor: detail.messageColor ?? settings.messageColor,
+        footerColor: detail.footerColor ?? settings.footerColor,
+        visibleSeconds: detail.visibleSeconds ?? settings.visibleSeconds,
+      });
       setNotice({
         ...rendered,
         key: Date.now(),
-        showHeaderFooter: detail.showSimulationNotice,
-        headerMessage: detail.headerMessage,
-        footerMessage: detail.footerMessage,
-        colors: {
-          headerColor: detail.headerColor ?? settings.headerColor,
-          nameColor: detail.nameColor ?? settings.nameColor,
-          messageColor: detail.messageColor ?? settings.messageColor,
-          footerColor: detail.footerColor ?? settings.footerColor,
-        },
+        showHeaderFooter: previewSettings.showSimulationNotice,
+        headerMessage: previewSettings.headerMessage,
+        footerMessage: previewSettings.footerMessage,
+        colors: previewSettings,
       });
-      const visibleMs = Math.max(2, Math.min(30, detail.visibleSeconds ?? settings.visibleSeconds)) * 1000;
+      const visibleMs = previewSettings.visibleSeconds * 1000;
       previewDismissRef.current = window.setTimeout(() => setNotice(null), visibleMs);
     };
     window.addEventListener(PUBLIC_TOAST_PREVIEW_EVENT, handlePreview);
@@ -282,7 +288,7 @@ export default function PublicSocialProofToast() {
     positionToastInPageFlow();
   }, [notice, location]);
 
-  if (!notice) return null;
+  if (!notice || (isPublicSocialProofRoute(location) && (!configuration?.settings?.enabled || templates.length === 0))) return null;
   const showHeaderFooter = notice.showHeaderFooter ?? settings.showSimulationNotice;
   const headerMessage = notice.headerMessage ?? settings.headerMessage;
   const footerMessage = notice.footerMessage ?? settings.footerMessage;
