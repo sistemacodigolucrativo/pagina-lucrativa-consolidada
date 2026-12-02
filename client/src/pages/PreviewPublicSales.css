@@ -943,6 +943,22 @@
 }
 
 .real-public-sales-preview .sales-page {
+  --brand-rgb: 11, 112, 255;
+  --silver-rgb: 220, 233, 246;
+  --brand-light: #DDEAF7;
+  --background: #040A16;
+  --foreground: #F0F7FF;
+  --muted: #AFC1D8;
+  --muted-strong: #D8E6F5;
+  --panel: #081A2E;
+  --panel-soft: #10233B;
+  --gold: #4BA5FF;
+  --gold-bright: #64E7FF;
+  --gold-deep: #2090FF;
+  --ivory: #F0F7FF;
+  --line: rgba(148, 163, 184, 0.34);
+  --line-soft: rgba(148, 163, 184, 0.18);
+  --shadow: 0 28px 90px rgba(0, 0, 0, 0.42);
   color: var(--ivory);
   background:
     radial-gradient(circle at 16% 0%, rgba(11, 112, 255, 0.2), transparent 27%),
