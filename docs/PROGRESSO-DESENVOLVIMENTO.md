@@ -17,3 +17,10 @@
 - **Typecheck:** concluído antes da etapa de testes. O build e o deploy da VPS foram ignorados porque a validação falhou.
 - **Correção:** atualizada a expectativa do teste para “Método VDI”.
 - **Próximo passo:** validar novamente o main e confirmar que o workflow de publicação conclui o build e a atualização da VPS.
+
+## 2026-12-02 — Publicação bloqueada pela conexão SSH
+
+- **Resultado da integração:** typecheck, testes e build passaram para o commit 0b6489d.
+- **Publicação:** o workflow não conseguiu conectar por SSH à VPS durante a etapa de preparação; o envio do artefato e o deploy atômico foram ignorados. A limpeza temporária também não conectou.
+- **Efeito:** nenhum comando remoto de limpeza ou implantação foi executado; a VPS não recebeu esta release e continua com a versão anterior.
+- **Próximo passo:** corrigir a conectividade/configuração de SSH da VPS e então repetir o workflow de publicação.
