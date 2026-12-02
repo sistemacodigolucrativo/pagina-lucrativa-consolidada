@@ -10,3 +10,10 @@
 - **Verificação:** comparação remota confirmou que main e o backup continuam no commit original, e que a copy pública alvo não contém as expressões antigas. Build, typecheck e E2E não foram executados, pois a edição foi feita remotamente sem clonar o repositório.
 - **Última etapa concluída:** alterações verificadas na branch de trabalho.
 - **Próximo passo:** revisar a branch; mesclar no main somente com aprovação, pois push no main aciona o deploy da VPS.
+
+## 2026-12-02 — Ajuste após a validação
+
+- **Resultado do workflow:** 88 dos 89 arquivos de teste passaram; 363 dos 364 testes passaram. A falha era uma expectativa desatualizada no teste do fluxo de pagamento, ainda comparando o nome antigo.
+- **Typecheck:** concluído antes da etapa de testes. O build e o deploy da VPS foram ignorados porque a validação falhou.
+- **Correção:** atualizada a expectativa do teste para “Método VDI”.
+- **Próximo passo:** validar novamente o main e confirmar que o workflow de publicação conclui o build e a atualização da VPS.
