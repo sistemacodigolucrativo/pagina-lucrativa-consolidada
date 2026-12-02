@@ -17,3 +17,13 @@
 - **Typecheck:** concluído antes da etapa de testes. O build e o deploy da VPS foram ignorados porque a validação falhou.
 - **Correção:** atualizada a expectativa do teste para “Método VDI”.
 - **Próximo passo:** validar novamente o main e confirmar que o workflow de publicação conclui o build e a atualização da VPS.
+
+## 2026-12-02 — Alinhamento da identidade visual pública do Método VDI
+
+- **Repositório:** sistemacodigolucrativo/pagina-lucrativa-consolidada.
+- **Pedido:** alinhar as cores da página pública à logomarca atual do Método VDI.
+- **Status:** em andamento na branch visual-identidade-metodo-vdi-2026-12-02; nenhuma alteração foi feita em main nem publicada na VPS.
+- **Escopo:** identidade visual da página pública de vendas e suas prévias/templates; sem alterar copy, áreas de membros/admin ou fluxo de publicação.
+- **Concluído:** confirmado o estado do main (0b6489d) e a rota pública /; a paleta atual ainda usa verde-esmeralda, com outras variações teal e azul.
+- **Última etapa concluída:** criada a branch isolada a partir do main atual.
+- **Próxima etapa:** aplicar azul elétrico/cobalto, ciano, prata e base navy/preta às variações públicas, preservando os estilos autenticados; validar contraste e build.
