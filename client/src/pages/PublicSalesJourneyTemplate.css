@@ -41,6 +41,21 @@
 }
 
 .public-sales-journey-template .sales-page {
+  --brand-rgb: 7, 91, 234;
+  --silver-rgb: 220, 231, 244;
+  --brand-light: #DCE7F4;
+  --background: #F2F6FB;
+  --foreground: #101D33;
+  --muted: #46586F;
+  --muted-strong: #364A61;
+  --panel: #F8FBFF;
+  --panel-soft: #E4EBF4;
+  --gold: #075BEA;
+  --gold-bright: #006B8F;
+  --gold-deep: #044B6B;
+  --ivory: #101D33;
+  --line: rgba(16, 29, 51, 0.16);
+  --line-soft: rgba(16, 29, 51, 0.11);
   position: relative;
   overflow: clip;
   color: var(--journey-ink);
