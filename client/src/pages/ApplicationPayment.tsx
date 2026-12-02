@@ -54,7 +54,7 @@ export default function ApplicationPayment() {
 
   const pixKey = payment.data?.pix?.key ?? null;
   const pixType = payment.data?.pix?.type || (pixKey ? "PIX" : null);
-  const sponsorName = payment.data?.sponsor?.name || "responsável pelo Código Lucrativo";
+  const sponsorName = payment.data?.sponsor?.name || "responsável pelo Método VDI";
   const receiving = (payment.data?.receiving ?? null) as PaymentReceivingData | null;
   const availableMethods = useMemo<PaymentMethod[]>(() => {
     const methods: PaymentMethod[] = [];
@@ -169,7 +169,7 @@ export default function ApplicationPayment() {
 
   return <main className="min-h-screen overflow-x-hidden bg-[#050505] px-4 py-6 text-zinc-100 sm:px-6 lg:px-8">
     <section className="mx-auto w-full max-w-5xl space-y-6">
-      <a href={withAppBase("/")} className="inline-flex items-center gap-2 text-sm text-zinc-400 hover:text-emerald-200"><ArrowLeft size={15} /> Voltar para o Código Lucrativo</a>
+      <a href={withAppBase("/")} className="inline-flex items-center gap-2 text-sm text-zinc-400 hover:text-emerald-200"><ArrowLeft size={15} /> Voltar para o Método VDI</a>
 
       <header className="min-w-0 rounded-3xl border border-emerald-300/20 bg-zinc-950/80 p-5 shadow-2xl sm:p-7">
         <div className="mb-4"><VdiBrand /></div>
@@ -212,7 +212,7 @@ export default function ApplicationPayment() {
 
           {receiving && selectedMethod && ["bank_transfer", "pagseguro", "paypal", "other"].includes(selectedMethod) ? <article className="min-w-0 rounded-2xl border border-emerald-300/20 bg-emerald-300/5 p-5 sm:p-6"><div className="flex min-w-0 items-center gap-2 text-white"><WalletCards className="size-5 shrink-0 text-emerald-300" /><h2 className="min-w-0 break-words text-lg font-semibold [overflow-wrap:anywhere]">{paymentDetailsStep}. {receivingMethodTitle[selectedMethod] ?? "Dados para pagamento"}</h2></div><p className="mt-2 text-sm leading-6 text-zinc-400">Use os dados abaixo exatamente como informados pelo responsável pelo recebimento.</p><div className="mt-4 min-w-0"><PaymentReceivingDetails receiving={receiving} method={selectedMethod as ReceivingPaymentMethod} /></div></article> : null}
 
-          {selectedMethod === "checkout" && paymentLinks.length ? <article className="min-w-0 rounded-2xl border border-white/10 bg-zinc-950/70 p-5 sm:p-6"><div className="flex items-center gap-2 text-white"><CreditCard className="size-5 text-emerald-300" /><h2 className="text-lg font-semibold">{paymentDetailsStep}. Pague pelo checkout</h2></div><p className="mt-2 text-sm leading-6 text-zinc-400">Você será encaminhado para o checkout configurado pelo responsável. O Código Lucrativo não processa cartão diretamente.</p><div className="mt-4 grid min-w-0 gap-3 sm:grid-cols-2">{paymentLinks.map((link, index) => <a key={`${link.label}-${index}`} href={link.paymentUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-12 min-w-0 items-center justify-center break-words rounded-lg bg-emerald-300 px-4 py-3 text-center text-sm font-semibold text-black transition hover:bg-emerald-200 [overflow-wrap:anywhere]">Pagar com {link.label}</a>)}</div></article> : null}
+          {selectedMethod === "checkout" && paymentLinks.length ? <article className="min-w-0 rounded-2xl border border-white/10 bg-zinc-950/70 p-5 sm:p-6"><div className="flex items-center gap-2 text-white"><CreditCard className="size-5 text-emerald-300" /><h2 className="text-lg font-semibold">{paymentDetailsStep}. Pague pelo checkout</h2></div><p className="mt-2 text-sm leading-6 text-zinc-400">Você será encaminhado para o checkout configurado pelo responsável. O Método VDI não processa cartão diretamente.</p><div className="mt-4 grid min-w-0 gap-3 sm:grid-cols-2">{paymentLinks.map((link, index) => <a key={`${link.label}-${index}`} href={link.paymentUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-12 min-w-0 items-center justify-center break-words rounded-lg bg-emerald-300 px-4 py-3 text-center text-sm font-semibold text-black transition hover:bg-emerald-200 [overflow-wrap:anywhere]">Pagar com {link.label}</a>)}</div></article> : null}
 
           {showReceiptUpload && !hasSubmittedReceipt ? <article className="min-w-0 rounded-2xl border border-white/10 bg-zinc-950/70 p-5 sm:p-6"><div className="flex items-center gap-2 text-white"><UploadCloud className="size-5 text-emerald-300" /><h2 className="text-lg font-semibold">Já pagou? Envie seu comprovante</h2></div><p className="mt-2 text-sm leading-6 text-zinc-400">Envie o comprovante para que o responsável confira o pagamento e dê continuidade à análise.</p><label className="mt-4 inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-emerald-300 px-4 py-2 text-sm font-semibold text-black transition active:scale-[.98] sm:w-auto"><UploadCloud className="size-4" />{uploadReceipt.isPending ? "Enviando..." : "Enviar comprovante"}<input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="sr-only" disabled={uploadReceipt.isPending} onChange={handleReceipt} /></label><p className="mt-3 text-xs leading-5 text-zinc-500">Formatos aceitos: JPG, PNG, WEBP ou PDF. Limite: 5 MB.</p></article> : null}
 

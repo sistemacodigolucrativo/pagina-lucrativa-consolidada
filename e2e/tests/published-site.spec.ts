@@ -18,7 +18,7 @@ async function signIn(page: Page, username: string, password: string, destinatio
   }
 }
 
-test.describe('Código Lucrativo 2026 publicada', () => {
+test.describe('Método VDI — site público', () => {
   test('a rota legada de landing permanece documentada como não encontrada', async ({ page }) => {
     await page.goto('/paginalucrativa/');
     await expect(page).toHaveURL(/\/paginalucrativa\/?$/);
@@ -27,7 +27,7 @@ test.describe('Código Lucrativo 2026 publicada', () => {
   test('a landing pública exibe a marca, navegação e formulário de pedido', async ({ page }) => {
     await page.goto(route('/'));
 
-    await expect(page).toHaveTitle(/Método Código Lucrativo.*Escritório Virtual/i);
+    await expect(page).toHaveTitle(/Método VDI.*Escritório Virtual/i);
     await expect(page.getByRole('link', { name: /Quero ativar minha estrutura/i }).first()).toBeVisible();
     await expect(page.locator('#f')).toContainText(/pedido|formulário/i);
   });

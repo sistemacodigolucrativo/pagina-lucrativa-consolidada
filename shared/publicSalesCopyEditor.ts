@@ -35,8 +35,8 @@ export const PUBLIC_SALES_COPY_SECTIONS: PublicSalesCopySection[] = [
     imageAfterField: 1,
     fields: [
       f("kicker", "Chamada superior", "Para quem quer entrar no digital com método pronto", "text", ".sales-kicker"),
-      f("title", "Título", "Receba o Método Código Lucrativo pronto para começar — com estrutura consolidada para ativar e operar.", "textarea", "h1"),
-      f("description", "Texto", "Tenha acesso ao Método Código Lucrativo com Escritório Virtual, ferramentas de divulgação, materiais e recursos organizados para aprender, ativar e acompanhar sua operação em um único ambiente.", "textarea", ".sales-hero-copy > p"),
+      f("title", "Título", "Receba o Método VDI pronto para começar — com estrutura consolidada para ativar e operar.", "textarea", "h1"),
+      f("description", "Texto", "Tenha acesso ao Método VDI com Escritório Virtual, ferramentas de divulgação, materiais e recursos organizados para aprender, ativar e acompanhar sua operação em um único ambiente.", "textarea", ".sales-hero-copy > p"),
       f("trust", "Mensagem de apoio", "Você recebe uma estrutura pronta, entende o método, ativa sua operação e acompanha tudo em um só lugar.", "textarea", ".sales-trust-copy"),
     ],
   },
@@ -73,9 +73,9 @@ export const PUBLIC_SALES_COPY_SECTIONS: PublicSalesCopySection[] = [
     fields: [
       f("eyebrow", "Identificação", "Tudo o que você recebe", "text", ".eyebrow"),
       f("title", "Título", "Você recebe o método com uma estrutura de operação, não uma explicação solta.", "textarea", "h2"),
-      f("description", "Texto", "Método Código Lucrativo, Escritório Virtual, campanhas, recebimentos, pedidos, histórico, biblioteca, academia e suporte reunidos no mesmo fluxo.", "textarea", ".sales-section-heading > p"),
+      f("description", "Texto", "Método VDI, Escritório Virtual, campanhas, recebimentos, pedidos, histórico, biblioteca, academia e suporte reunidos no mesmo fluxo.", "textarea", ".sales-section-heading > p"),
       ...[
-        ["Método Código Lucrativo", "Base pronta e consolidada para receber, conhecer, personalizar, operar e evoluir sua execução."],
+        ["Método VDI", "Base pronta e consolidada para receber, conhecer, personalizar, operar e evoluir sua execução."],
         ["Escritório Virtual", "Ambiente operacional para organizar perfil, pedidos, campanhas, recebimentos e acompanhamento."],
         ["Link principal de indicação", "Endereço próprio para divulgar sua estrutura com mais clareza."],
         ["Campanhas de divulgação", "Links organizados por canal para acompanhar a origem das visitas."],
@@ -97,33 +97,33 @@ export const PUBLIC_SALES_COPY_SECTIONS: PublicSalesCopySection[] = [
     fields: [
       f("eyebrow", "Identificação", "Quem já faz parte", "text", ".eyebrow"),
       f("title", "Título", "Veja agradecimentos de quem já utiliza o método.", "textarea", "h2"),
-      f("description", "Texto", "Conheça agradecimentos de quem aplica o Método Código Lucrativo com estrutura pronta, suporte operacional e acompanhamento da própria execução.", "textarea", ".sales-section-heading > p"),
+      f("description", "Texto", "Conheça agradecimentos de quem aplica o Método VDI com estrutura pronta, suporte operacional e acompanhamento da própria execução.", "textarea", ".sales-section-heading > p"),
     ],
   },
   ...[
     ["problem_start", "Como tudo começou", "Como tudo começou", "O fundador começou procurando uma forma séria de entrar no digital — assim como muita gente.", [
-      "Antes de consolidar o Método Código Lucrativo, a busca era a mesma de quem chega até esta página: encontrar um caminho confiável para entrar no digital sem cair em promessa vazia.",
+      "Antes de consolidar o Método VDI, a busca era a mesma de quem chega até esta página: encontrar um caminho confiável para entrar no digital sem cair em promessa vazia.",
       "Depois de investir tempo e dinheiro em cursos, métodos e materiais que ensinavam muita teoria, ficou claro que o problema não era falta de informação. O que faltava era uma estrutura pronta para colocar em prática, testada em evolução contínua e aprovada antes de ser oferecida.",
-      "Depois de sucessivas evoluções e validações, essa base foi consolidada e aprovada, dando origem ao Método Código Lucrativo: uma forma pronta de receber, conhecer, personalizar, operar e evoluir uma operação digital com mais clareza.",
+      "Depois de sucessivas evoluções e validações, essa base foi consolidada e aprovada, dando origem ao Método VDI: uma forma pronta de receber, conhecer, personalizar, operar e evoluir uma operação digital com mais clareza.",
     ]],
     ["state_desired", "O estado desejado", "O estado desejado", "Começar com um método pronto muda completamente o ponto de partida.", [
       "Em vez de começar diante de uma tela em branco, você recebe uma estrutura digital que já reúne método, página pública, Escritório Virtual, recursos de divulgação e caminhos de acompanhamento.",
       "Você entra, entende o que já foi organizado, personaliza seus dados essenciais, aprende a utilizar os recursos e começa a movimentar o projeto com mais clareza.",
     ]],
     ["mechanism", "O mecanismo", "O mecanismo", "Um método proprietário que mantém a base pronta para cada novo membro.", [
-      "O Método Código Lucrativo organiza uma estrutura que já existe, já foi refinada e pode ser disponibilizada para novos membros sem que cada pessoa precise refazer toda a base operacional.",
+      "O Método VDI organiza uma estrutura que já existe, já foi refinada e pode ser disponibilizada para novos membros sem que cada pessoa precise refazer toda a base operacional.",
       "A jornada é simples de entender: receber acesso, conhecer a estrutura, personalizar os dados essenciais, operar os recursos e evoluir a execução com acompanhamento.",
       "A estrutura reduz a parte técnica do início. Resultados comerciais dependem da sua utilização, divulgação e das vendas efetivamente realizadas.",
     ]],
-    ["product_real", "O produto real", "O produto real", "Método Código Lucrativo não é apenas uma página. É um método com estrutura pronta por trás.", [
+    ["product_real", "O produto real", "O produto real", "Método VDI não é apenas uma página. É um método com estrutura pronta por trás.", [
       "A página pública é a porta de entrada. Por trás dela existe um Escritório Virtual para organizar dados, perfil, campanhas, pedidos, conteúdos, cursos, contatos e registros da sua própria conta.",
       "Você recebe acesso a uma estrutura digital preparada para ser entendida, personalizada e colocada em operação — sem precisar começar pela parte técnica inicial.",
     ]],
-    ["behind_structure", "O Escritório Virtual", "O Escritório Virtual", "O ambiente onde o Método Código Lucrativo é entregue organizado.", [
+    ["behind_structure", "O Escritório Virtual", "O Escritório Virtual", "O ambiente onde o Método VDI é entregue organizado.", [
       "Dentro da estrutura, você encontra perfil personalizado, link pessoal, campanhas, pedidos atribuídos, contatos recebidos com autorização, cursos, e-books, materiais, suporte e acompanhamento financeiro conforme as áreas disponíveis para sua conta.",
       "A função do Escritório Virtual é concentrar os recursos que sustentam o método em um único ambiente, facilitando implantação, divulgação, aprendizado e acompanhamento.",
     ]],
-    ["activation_journey", "A jornada", "A jornada", "Receber, conhecer, personalizar, operar e evoluir com o Método Código Lucrativo.", [
+    ["activation_journey", "A jornada", "A jornada", "Receber, conhecer, personalizar, operar e evoluir com o Método VDI.", [
       "Depois do pedido, você acompanha a solicitação, recebe as orientações de acesso, completa seu perfil, informa seus dados essenciais e entende como sua estrutura foi organizada.",
       "Em seguida, conhece os materiais disponíveis, personaliza os pontos essenciais, opera os recursos do método e evolui sua execução acompanhando os registros gerados pela própria operação.",
     ]],
@@ -134,12 +134,12 @@ export const PUBLIC_SALES_COPY_SECTIONS: PublicSalesCopySection[] = [
     ]],
     ["not_just_course", "O diferencial", "O diferencial", "Não é mais um curso prometendo teoria. É um método pronto com estrutura para usar.", [
       "Um curso comum pode ensinar conceitos e deixar o aluno sozinho para resolver a parte técnica depois. Aqui, o aprendizado está conectado a uma estrutura digital que você recebe pronta para conhecer, personalizar e operar.",
-      "A proposta combina Método Código Lucrativo, Escritório Virtual, materiais, conteúdos de aprendizado e recursos de divulgação para que o processo seja compreendido dentro do próprio ambiente de execução.",
+      "A proposta combina Método VDI, Escritório Virtual, materiais, conteúdos de aprendizado e recursos de divulgação para que o processo seja compreendido dentro do próprio ambiente de execução.",
       "O diferencial é começar com a parte técnica já estruturada, para concentrar seu esforço em aprender, divulgar e operar com consistência.",
     ]],
     ["comparison", "A comparação", "A comparação", "O que você teria de organizar se continuasse tentando sozinho?", [
       "Produto ou oferta, site, página de apresentação, área do usuário, acesso seguro, sistema de pedidos, links, campanhas, materiais, treinamento, painel e acompanhamento.",
-      "Foi justamente para reduzir essa etapa pesada de preparação técnica que o Método Código Lucrativo foi consolidado: você começa a partir de uma estrutura existente e dedica sua energia a entender, personalizar, divulgar, operar e evoluir.",
+      "Foi justamente para reduzir essa etapa pesada de preparação técnica que o Método VDI foi consolidado: você começa a partir de uma estrutura existente e dedica sua energia a entender, personalizar, divulgar, operar e evoluir.",
     ]],
     ["ease_real", "A facilidade real", "A facilidade real", "Você não precisa saber programar para utilizar o método.", [
       "A parte técnica já foi preparada e organizada. O Escritório Virtual apresenta os caminhos disponíveis e concentra as áreas que pertencem à sua conta.",
@@ -203,7 +203,7 @@ export const PUBLIC_SALES_COPY_SECTIONS: PublicSalesCopySection[] = [
       f("title", "Título", "Clareza para decidir com segurança.", "textarea", "h2"),
       f("intro", "Texto de abertura", "Uma estrutura pronta só faz sentido quando você entende o que recebe, como utiliza e o que depende da sua execução. Consulte as respostas mais importantes antes de solicitar a ativação.", "textarea", ".copy-stack > p:first-child"),
       ...[
-        ["O que exatamente estou comprando?", "Você está solicitando acesso ao Método Código Lucrativo: estrutura digital pronta, perfil, Escritório Virtual e recursos disponíveis para personalização, divulgação, acompanhamento e aprendizado. A disponibilidade de alguns conteúdos depende de publicação e dos recursos liberados para sua conta."],
+        ["O que exatamente estou comprando?", "Você está solicitando acesso ao Método VDI: estrutura digital pronta, perfil, Escritório Virtual e recursos disponíveis para personalização, divulgação, acompanhamento e aprendizado. A disponibilidade de alguns conteúdos depende de publicação e dos recursos liberados para sua conta."],
         ["É somente uma página?", "Não. A página é a porta de entrada. O ecossistema inclui painel de operação, perfil público, link pessoal, campanhas, pedidos, contatos, cursos, e-books, materiais, suporte e histórico de adesões, conforme os módulos disponíveis."],
         ["Preciso criar um produto ou saber programação?", "Você não precisa preparar a infraestrutura tecnológica. A criação de uma oferta, a divulgação e a operação comercial continuam sendo responsabilidades do membro."],
         ["Como funciona a indicação e o pedido?", "Seu perfil pode ter um link próprio. Quando uma pessoa envia uma solicitação por esse endereço, o sistema pode atribuir o pedido à sua conta e exibi-lo em Meus pedidos. Pedido atribuído não é sinônimo de venda, pagamento ou ganho confirmado."],
@@ -227,7 +227,7 @@ export const PUBLIC_SALES_COPY_SECTIONS: PublicSalesCopySection[] = [
     fields: [
       f("eyebrow", "Identificação", "DÚVIDAS COMUNS", "text", ".eyebrow"),
       f("title", "Título", "Tudo o que você precisa saber antes de ativar sua estrutura.", "textarea", "h2"),
-      f("description", "Texto", "Confira as respostas para as principais dúvidas sobre o Método Código Lucrativo, a estrutura e o processo de ativação.", "textarea", ".sales-section-heading > p"),
+      f("description", "Texto", "Confira as respostas para as principais dúvidas sobre o Método VDI, a estrutura e o processo de ativação.", "textarea", ".sales-section-heading > p"),
       ...PUBLIC_SALES_DECISION_OBJECTIONS.flatMap(({ question, answer }, index) => [
         f(`q${index + 1}`, `Objeção ${index + 1}`, question, "textarea", `.objection-grid article:nth-child(${index + 1}) strong`),
         f(`a${index + 1}`, `Resposta ${index + 1}`, answer, "textarea", `.objection-grid article:nth-child(${index + 1}) p`),
@@ -241,7 +241,7 @@ export const PUBLIC_SALES_COPY_SECTIONS: PublicSalesCopySection[] = [
     sectionSelector: "#f",
     fields: [
       f("eyebrow", "Identificação", "Próximo passo", "text", ".offer-copy .eyebrow"),
-      f("title", "Título", "Ative o Método Código Lucrativo com estrutura pronta para operar.", "textarea", ".offer-copy h2"),
+      f("title", "Título", "Ative o Método VDI com estrutura pronta para operar.", "textarea", ".offer-copy h2"),
     ],
   },
 ];

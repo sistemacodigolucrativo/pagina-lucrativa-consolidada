@@ -20,7 +20,7 @@ describe("public profile summary and modal", () => {
     expect(homeSource).toContain("withAppBase(effectiveAffiliate.photoUrl)");
     expect(homeSource).not.toContain("affiliate-profile-kicker");
     expect(homeSource).not.toContain("Esta estrutura está sendo apresentada por");
-    expect(homeSource).not.toContain("Apresentador(a) do Método Código Lucrativo");
+    expect(homeSource).not.toContain("Apresentador(a) do Método VDI");
     expect(homeSource).toContain("publicProfileName");
     expect(homeSource).toContain("publicSocialLinks");
     expect(homeSource).toContain(">Ver perfil</button>");

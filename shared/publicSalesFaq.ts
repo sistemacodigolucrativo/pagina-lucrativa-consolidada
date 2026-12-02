@@ -6,7 +6,7 @@ export type PublicSalesFaqItem = {
 export const PUBLIC_SALES_FAQ: PublicSalesFaqItem[] = [
   {
     question: "O que exatamente estou comprando?",
-    answer: "Você está solicitando acesso ao Método Código Lucrativo: metodologia consolidada e validada, entregue com página pública, perfil, Escritório Virtual e recursos disponíveis para personalização, divulgação, acompanhamento e aprendizado. A disponibilidade de alguns conteúdos depende de publicação e dos recursos liberados para sua conta.",
+    answer: "Você está solicitando acesso ao Método VDI: metodologia consolidada e validada, entregue com página pública, perfil, Escritório Virtual e recursos disponíveis para personalização, divulgação, acompanhamento e aprendizado. A disponibilidade de alguns conteúdos depende de publicação e dos recursos liberados para sua conta.",
   },
   {
     question: "É somente uma página?",

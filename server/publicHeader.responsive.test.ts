@@ -45,7 +45,7 @@ describe("public responsive header and hero layout", () => {
     const banner = '<TopPromoBanner />';
     expect(homeSource.indexOf(headline)).toBeGreaterThan(-1);
     expect(homeSource.indexOf(banner)).toBeGreaterThan(homeSource.indexOf(headline));
-    expect(homeSource.indexOf(banner)).toBeLessThan(homeSource.indexOf('Tenha acesso ao Método Código Lucrativo'));
+    expect(homeSource.indexOf(banner)).toBeLessThan(homeSource.indexOf('Tenha acesso ao Método VDI'));
     expect(cssSource).toContain('.sales-hero-copy > .top-promo-banner {');
   });
 
@@ -103,7 +103,7 @@ describe("public responsive header and hero layout", () => {
     expect(homeSource).toContain('publicCopy(content, "social_proof", "eyebrow", "Quem já faz parte")');
     expect(homeSource).not.toContain("<Eyebrow>Prova social</Eyebrow>");
     expect(homeSource).toContain('publicCopy(content, "social_proof", "title", "Veja agradecimentos de quem já utiliza o método.")');
-    expect(homeSource).toContain("Conheça agradecimentos de quem aplica o Método Código Lucrativo com estrutura pronta, suporte operacional e acompanhamento da própria execução.");
+    expect(homeSource).toContain("Conheça agradecimentos de quem aplica o Método VDI com estrutura pronta, suporte operacional e acompanhamento da própria execução.");
     expect(homeSource).toContain("activeTestimonialIndex");
     expect(homeSource).toContain("testimonial-carousel");
     expect(homeSource).toContain("testimonial-carousel-rating-bar");

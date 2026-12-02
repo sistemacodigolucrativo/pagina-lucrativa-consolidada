@@ -74,8 +74,8 @@ function JoinButton({ className = "", visualKey }: { className?: string; visualK
 }
 
 function TopPromoBanner() {
-  return <section className="top-promo-banner" aria-label="Apresentação do Método Código Lucrativo">
-    <img data-public-visual-key="hero-banner" src={promoBannerImage} alt="Método Código Lucrativo pronto para começar, com estrutura consolidada, Escritório Virtual, ferramentas e treinamentos." />
+  return <section className="top-promo-banner" aria-label="Apresentação do Método VDI">
+    <img data-public-visual-key="hero-banner" src={promoBannerImage} alt="Método VDI pronto para começar, com estrutura consolidada, Escritório Virtual, ferramentas e treinamentos." />
   </section>;
 }
 
@@ -409,10 +409,10 @@ export default function Home({ content: providedContent }: { content?: PublicSal
         <div className="shell sales-hero-grid">
           <div className="sales-hero-copy reveal-item">
             {heroKickerOverride ? <div className="sales-kicker">{heroKickerOverride}</div> : <div className="sales-kicker">Para quem quer entrar no digital com <span className="sales-kicker-tail">método pronto</span></div>}
-            {heroTitleOverride ? <h1>{heroTitleOverride}</h1> : <h1><span>Receba o Método Código Lucrativo pronto</span> para começar — com estrutura consolidada para ativar e operar.</h1>}
+            {heroTitleOverride ? <h1>{heroTitleOverride}</h1> : <h1><span>Receba o Método VDI pronto</span> para começar — com estrutura consolidada para ativar e operar.</h1>}
             <TopPromoBanner />
             <SalesTrustCard trust={getPublicSalesContentOverride(content, "hero", "trust")} placement="desktop" />
-             <p>{publicCopy(content, "hero", "description", "Tenha acesso ao Método Código Lucrativo com Escritório Virtual, ferramentas de divulgação, materiais e recursos organizados para aprender, ativar e acompanhar sua operação em um único ambiente.")}</p>
+             <p>{publicCopy(content, "hero", "description", "Tenha acesso ao Método VDI com Escritório Virtual, ferramentas de divulgação, materiais e recursos organizados para aprender, ativar e acompanhar sua operação em um único ambiente.")}</p>
             <div className="sales-actions" data-public-visual-key="primary-actions"><JoinButton visualKey="primary-activation" className="sales-action-button" /><a data-public-visual-key="how-it-works" href="#como-funciona" className="btn btn-ghost sales-action-button">Ver como funciona <ArrowDown size={16} /></a></div>
           </div>
         </div>
@@ -431,7 +431,7 @@ export default function Home({ content: providedContent }: { content?: PublicSal
         <div className="shell">
           <div className="sales-section-heading">
             <div><Eyebrow>{publicCopy(content, "package", "eyebrow", "Tudo o que você recebe")}</Eyebrow><h2>{publicCopy(content, "package", "title", "Você recebe o método com uma estrutura de operação, não uma explicação solta.")}</h2></div>
-            <p>{publicCopy(content, "package", "description", "Método Código Lucrativo, Escritório Virtual, campanhas, recebimentos, pedidos, histórico, biblioteca, academia e suporte reunidos no mesmo fluxo.")}</p>
+            <p>{publicCopy(content, "package", "description", "Método VDI, Escritório Virtual, campanhas, recebimentos, pedidos, histórico, biblioteca, academia e suporte reunidos no mesmo fluxo.")}</p>
           </div>
           <div className="package-grid">{content.packageItems.map(item => <article key={item.id} data-public-visual-key={item.id}><strong>{item.title}</strong><p>{item.description}</p></article>)}</div>
         </div>
@@ -441,7 +441,7 @@ export default function Home({ content: providedContent }: { content?: PublicSal
         <div className="shell">
           <div className="sales-section-heading">
             <div>{socialProofEyebrowOverride ? <Eyebrow>{socialProofEyebrowOverride}</Eyebrow> : <Eyebrow>{publicCopy(content, "social_proof", "eyebrow", "Quem já faz parte")}</Eyebrow>}{socialProofTitleOverride ? <h2>{socialProofTitleOverride}</h2> : <h2>{publicCopy(content, "social_proof", "title", "Veja agradecimentos de quem já utiliza o método.")}</h2>}</div>
-            <p>{publicCopy(content, "social_proof", "description", "Conheça agradecimentos de quem aplica o Método Código Lucrativo com estrutura pronta, suporte operacional e acompanhamento da própria execução.")}</p>
+            <p>{publicCopy(content, "social_proof", "description", "Conheça agradecimentos de quem aplica o Método VDI com estrutura pronta, suporte operacional e acompanhamento da própria execução.")}</p>
           </div>
           <div className="social-proof-stats">
             <article data-public-visual-key="member-total"><span>Total de membros</span>{socialProof.isLoading ? <strong>...</strong> : socialProof.isError ? <strong>Indisponível</strong> : <AnimatedMemberCount value={socialProof.data?.realMemberCount ?? 0} />}</article>
@@ -499,7 +499,7 @@ export default function Home({ content: providedContent }: { content?: PublicSal
         <div className="shell">
           <div className="sales-section-heading">
              <div><Eyebrow>{publicCopy(content, "objections", "eyebrow", "DÚVIDAS COMUNS")}</Eyebrow><h2>{publicCopy(content, "objections", "title", "Tudo o que você precisa saber antes de ativar sua estrutura.")}</h2></div>
-             <p>{publicCopy(content, "objections", "description", "Confira as respostas para as principais dúvidas sobre o Método Código Lucrativo, a estrutura e o processo de ativação.")}</p>
+             <p>{publicCopy(content, "objections", "description", "Confira as respostas para as principais dúvidas sobre o Método VDI, a estrutura e o processo de ativação.")}</p>
           </div>
           <div className="objection-grid objection-accordion">{content.objectionItems.map(({ id, question, answer }, index) => {
             const isOpen = openObjectionIndex === index;
@@ -521,7 +521,7 @@ export default function Home({ content: providedContent }: { content?: PublicSal
 
       <section className="sales-section sales-offer" id="f">
         <div className="shell sales-offer-grid">
-           <div className="offer-copy"><Eyebrow>{publicCopy(content, "offer", "eyebrow", "Próximo passo")}</Eyebrow><h2>{offerTitleOverride ?? <>Ative o <span>Método Código Lucrativo com estrutura pronta para operar.</span></>}</h2></div>
+           <div className="offer-copy"><Eyebrow>{publicCopy(content, "offer", "eyebrow", "Próximo passo")}</Eyebrow><h2>{offerTitleOverride ?? <>Ative o <span>Método VDI com estrutura pronta para operar.</span></>}</h2></div>
           <VioletaNeonActivationCard
             contact={applicationContact}
             isPending={application.isPending}

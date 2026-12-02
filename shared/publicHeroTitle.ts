@@ -1,4 +1,4 @@
-export const PUBLIC_HERO_TITLE = "Receba o Método Código Lucrativo pronto para começar — com estrutura consolidada para ativar e operar.";
+export const PUBLIC_HERO_TITLE = "Receba o Método VDI pronto para começar — com estrutura consolidada para ativar e operar.";
 
 export function splitPublicHeroTitle(value: string) {
   const title = value.trim();

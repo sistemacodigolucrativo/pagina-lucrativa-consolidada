@@ -9,7 +9,7 @@ describe("resolvePublicSalesContent", () => {
     expect(content.packageItems).toHaveLength(8);
     expect(content.packageItems[0]).toEqual({
       id: "item1",
-      title: "Método Código Lucrativo",
+      title: "Método VDI",
       description:
         "Base pronta e consolidada para receber, conhecer, personalizar, operar e evoluir sua execução.",
     });
@@ -40,5 +40,14 @@ describe("resolvePublicSalesContent", () => {
     expect(content.overriddenFields.hero).toEqual(["title"]);
     expect(content.packageItems[0]?.title).toBe("Pacote atualizado");
     expect(content.packageItems[0]?.description).toContain("Base pronta");
+  });
+
+  it("normalizes legacy brand names in saved public copy", () => {
+    const content = resolvePublicSalesContent({
+      hero: { title: "Método Código Lucrativo — código lucrativo" },
+    });
+
+    expect(content.sections.hero?.title).toBe("Método VDI — Método VDI");
+    expect(content.overriddenFields.hero).toEqual(["title"]);
   });
 });

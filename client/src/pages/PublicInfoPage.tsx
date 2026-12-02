@@ -8,8 +8,8 @@ type PublicPageKey = "institutional" | "terms" | "privacy" | "commercialRules" |
 const pages: Record<PublicPageKey, { eyebrow: string; title: string; intro: string; sections: Array<[string, string]> }> = {
   institutional: {
     eyebrow: "Institucional",
-    title: "Quem está por trás do Método Código Lucrativo",
-    intro: "O Método Código Lucrativo é uma metodologia proprietária, consolidada e validada, entregue com estrutura digital pronta para organizar apresentação, divulgação, pedidos e acompanhamento em uma operação comercial simples e transparente.",
+    title: "Quem está por trás do Método VDI",
+    intro: "O Método VDI é uma metodologia proprietária, consolidada e validada, entregue com estrutura digital pronta para organizar apresentação, divulgação, pedidos e acompanhamento em uma operação comercial simples e transparente.",
     sections: [
       ["História do método", "O método nasceu da necessidade de entregar uma base pronta para quem deseja entrar no digital com página, painel e jornada operacional já organizados. Após evoluções, validações, consolidação e aprovação da estrutura, ele passou a ser disponibilizado para novos usuários."],
       ["Origem da ideia", "A ideia central é reunir página pública, Escritório Virtual, campanhas, pedidos, conteúdos e recursos de apoio em uma experiência única."],
@@ -21,18 +21,18 @@ const pages: Record<PublicPageKey, { eyebrow: string; title: string; intro: stri
   terms: {
     eyebrow: "Termos",
     title: "Termos de Uso",
-    intro: "Estes termos reúnem condições gerais de uso do Método Código Lucrativo e dos recursos disponibilizados aos visitantes, compradores e membros.",
+    intro: "Estes termos reúnem condições gerais de uso do Método VDI e dos recursos disponibilizados aos visitantes, compradores e membros.",
     sections: [
       ["Uso da estrutura", "O acesso ao método e à estrutura entregue deve respeitar as regras comerciais vigentes, os dados reais informados e a finalidade de divulgação e acompanhamento."],
       ["Responsabilidade do membro", "O membro é responsável por seus dados públicos, seus meios de recebimento, sua divulgação e sua comunicação com compradores."],
-      ["Resultados", "O Método Código Lucrativo não garante ganhos, vendas, pedidos ou aprovação automática. Qualquer resultado depende de execução, mercado e operação real."],
+      ["Resultados", "O Método VDI não garante ganhos, vendas, pedidos ou aprovação automática. Qualquer resultado depende de execução, mercado e operação real."],
       ["Alterações", "Funcionalidades, conteúdos e regras podem ser ajustados para preservar segurança, clareza operacional e evolução do projeto."],
     ],
   },
   privacy: {
     eyebrow: "Privacidade",
     title: "Política de Privacidade",
-    intro: "Esta página resume como os dados são tratados dentro da operação do Método Código Lucrativo.",
+    intro: "Esta página resume como os dados são tratados dentro da operação do Método VDI.",
     sections: [
       ["Dados coletados", "Podem ser coletados dados de cadastro, contato, pedidos, acompanhamento, perfil público e registros necessários ao funcionamento da plataforma."],
       ["Finalidade", "Os dados são utilizados para identificação, liberação de acesso, personalização da página, atribuição de pedidos, suporte e operação dos módulos contratados."],

@@ -21,7 +21,7 @@ describe("Hero público — paleta estável após Configurar Seções", () => {
     expect(main.indexOf('import "./home-spacing-fixes.css"')).toBeGreaterThan(main.indexOf('import "./index.css"'));
 
     expect(splitPublicHeroTitle(PUBLIC_HERO_TITLE)).toEqual({
-      accent: "Receba o Método Código Lucrativo pronto para começar",
+      accent: "Receba o Método VDI pronto para começar",
       remainder: "— com estrutura consolidada para ativar e operar.",
     });
   });

@@ -7,12 +7,12 @@ export type PublicSalesObjection = {
 export const PUBLIC_SALES_OBJECTIONS: PublicSalesObjection[] = [
   {
     question: "Não sei exatamente o que vou receber.",
-    answer: "A ativação reúne o Método Código Lucrativo, uma estrutura digital pronta e personalizável, Escritório Virtual, perfil, recursos de divulgação, campanhas, acompanhamento de pedidos, materiais, conteúdos de aprendizado e suporte, conforme os recursos disponíveis para sua conta.",
+    answer: "A ativação reúne o Método VDI, uma estrutura digital pronta e personalizável, Escritório Virtual, perfil, recursos de divulgação, campanhas, acompanhamento de pedidos, materiais, conteúdos de aprendizado e suporte, conforme os recursos disponíveis para sua conta.",
     featured: true,
   },
   {
     question: "Tenho medo de ser apenas uma página.",
-    answer: "Não é apenas uma página. A página é a porta de entrada. O Método Código Lucrativo reúne estrutura digital, Escritório Virtual e recursos para você receber, conhecer, personalizar, operar e evoluir sua execução em um único ambiente.",
+    answer: "Não é apenas uma página. A página é a porta de entrada. O Método VDI reúne estrutura digital, Escritório Virtual e recursos para você receber, conhecer, personalizar, operar e evoluir sua execução em um único ambiente.",
     featured: true,
   },
   {
@@ -41,7 +41,7 @@ export const PUBLIC_SALES_OBJECTIONS: PublicSalesObjection[] = [
   },
   {
     question: "Não tenho um produto próprio.",
-    answer: "O Método Código Lucrativo oferece uma base pronta para apresentação, divulgação e acompanhamento. Seu trabalho é conhecer a estrutura, utilizar os recursos e conduzir sua divulgação e seu relacionamento com os interessados.",
+    answer: "O Método VDI oferece uma base pronta para apresentação, divulgação e acompanhamento. Seu trabalho é conhecer a estrutura, utilizar os recursos e conduzir sua divulgação e seu relacionamento com os interessados.",
   },
   {
     question: "Não entendo como funcionam indicação e pedido.",

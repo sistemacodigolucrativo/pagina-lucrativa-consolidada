@@ -33,7 +33,7 @@ export default function ApplicationPersonalization() {
   const complete = trpc.public.completePersonalization.useMutation({
     onSuccess: data => {
       setDoneEmail(data.email);
-      toast.success("Código Lucrativo configurado.");
+      toast.success("Método VDI configurado.");
     },
     onError: error => toast.error(error.message),
   });

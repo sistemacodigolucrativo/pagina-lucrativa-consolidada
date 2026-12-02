@@ -4,6 +4,10 @@ import {
   type PublicSalesCopyOverrides,
 } from "./publicSalesCopyEditor";
 
+export function normalizePublicSalesCopyBranding(value: string): string {
+  return value.replace(/\b(?:m[eé]todo\s+)?c[oó]digo\s+lucrativo\b/gi, "Método VDI");
+}
+
 export type PublicSalesContentSection = Readonly<Record<string, string>>;
 
 export type PublicSalesContentSnapshot = {
@@ -51,7 +55,7 @@ export function resolvePublicSalesContent(
     if (sectionOverrides && typeof sectionOverrides === "object") {
       for (const [key, value] of Object.entries(sectionOverrides)) {
         if (validKeys.has(key) && typeof value === "string") {
-          validOverrides[key] = value;
+          validOverrides[key] = normalizePublicSalesCopyBranding(value);
         }
       }
     }
