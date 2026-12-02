@@ -1,0 +1,12 @@
+# Progresso de desenvolvimento
+
+## 2026-12-02 — Renomeação da cópia pública para Método VDI
+
+- **Repositório:** sistemacodigolucrativo/pagina-lucrativa-consolidada.
+- **Pedido:** substituir “Método Código Lucrativo” e “Código Lucrativo” por “Método VDI” na copy pública.
+- **Status:** alteração registrada na branch rename-metodo-vdi-2026-12-02; aguardando revisão antes de mesclar no main.
+- **Concluído:** criada a branch de backup antes das edições; atualizados título e SEO, textos da página de vendas, informações públicas e fluxo público de pedido, pagamento e personalização; atualizadas as expectativas dos testes relacionados.
+- **Configuração salva:** textos antigos já salvos no editor de copy pública também são normalizados para “Método VDI” na leitura, sem alteração direta do banco de dados.
+- **Verificação:** comparação remota confirmou que main e o backup continuam no commit original, e que a copy pública alvo não contém as expressões antigas. Build, typecheck e E2E não foram executados, pois a edição foi feita remotamente sem clonar o repositório.
+- **Última etapa concluída:** alterações verificadas na branch de trabalho.
+- **Próximo passo:** revisar a branch; mesclar no main somente com aprovação, pois push no main aciona o deploy da VPS.
