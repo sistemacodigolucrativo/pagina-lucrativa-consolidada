@@ -11,6 +11,7 @@ on:
       - 'server/publicHeader.responsive.test.ts'
       - 'server/publicProfile.modal.responsive.test.ts'
       - '.github/workflows/validate-vdi-visual-branch.yml'
+      - '.github/workflows/deploy-vps.yml'
 
 permissions:
   contents: read
