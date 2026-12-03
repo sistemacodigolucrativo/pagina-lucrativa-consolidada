@@ -34,7 +34,8 @@
 - **Correção:** testes agora verificam a estrutura e os tokens atuais da paleta em vez de cores antigas e ordem textual rígida. O workflow também é acionado quando os testes visuais ou sua própria configuração mudam.
 - **Commits da identidade visual:** 0ddee99 (registro inicial), c0d2ed4 (página oficial), a5bdd70 (prévia Premium), 2811ee2 (template jornada), b3eac90 (escopo dos tokens Premium), 93e149e (paleta clara da jornada), b29b6aa (validação sem deploy), b30b27d (contraste do CTA Premium) e 4f1ab48 (ajuste dos testes e do gatilho).
 - **Validação final:** execução [47005620269](https://github.com/sistemacodigolucrativo/pagina-lucrativa-consolidada/actions/runs/47005620269) aprovada no commit 4f1ab48: instalação, typecheck, 89/89 arquivos de teste, 364/364 testes e build. Nenhuma publicação foi executada.
-- **Autorização:** o usuário aprovou tornar manual apenas a publicação; validações continuarão automáticas nos pushes.
-- **Proteção de produção:** deploy condicionado a workflow_dispatch; um push na main validará, mas não publicará na VPS.
-- **Status:** aguardando a validação desta mudança na branch antes do merge.
-- **Próximo passo:** após a validação passar, mesclar na main e confirmar que o deploy foi ignorado.
+- **Orientação:** o usuário fará manualmente a publicação na VPS; validações automáticas permanecem ativas, e o job de deploy exige workflow_dispatch.
+- **Merge:** branch integrada na main no commit d04a7a6.
+- **Validação da branch:** execução [47007296348](https://github.com/sistemacodigolucrativo/pagina-lucrativa-consolidada/actions/runs/47007296348) aprovada; typecheck, testes (89/89 arquivos; 364/364 testes) e build passaram.
+- **Validação da main:** execução [47007480670](https://github.com/sistemacodigolucrativo/pagina-lucrativa-consolidada/actions/runs/47007480670) aprovada; typecheck, testes e build passaram; o job de publicação foi ignorado no push. Nenhuma publicação na VPS foi executada.
+- **Próximo passo:** publicação manual na VPS pelo usuário.
