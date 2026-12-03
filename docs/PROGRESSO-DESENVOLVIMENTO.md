@@ -20,10 +20,19 @@
 
 ## 2026-12-02 — Alinhamento da identidade visual pública do Método VDI
 
-- **Repositório:** sistemacodigolucrativo/pagina-lucrativa-consolidada.
-- **Pedido:** alinhar as cores da página pública à logomarca atual do Método VDI.
-- **Status:** em andamento na branch visual-identidade-metodo-vdi-2026-12-02; nenhuma alteração foi feita em main nem publicada na VPS.
-- **Escopo:** identidade visual da página pública de vendas e suas prévias/templates; sem alterar copy, áreas de membros/admin ou fluxo de publicação.
-- **Concluído:** confirmado o estado do main (0b6489d) e a rota pública /; a paleta atual ainda usa verde-esmeralda, com outras variações teal e azul.
-- **Última etapa concluída:** criada a branch isolada a partir do main atual.
-- **Próxima etapa:** aplicar azul elétrico/cobalto, ciano, prata e base navy/preta às variações públicas, preservando os estilos autenticados; validar contraste e build.
+    - **Repositório:** sistemacodigolucrativo/pagina-lucrativa-consolidada.
+    - **Pedido:** alinhar as cores da página pública à logomarca atual do Método VDI.
+    - **Status:** identidade visual aplicada e validação sem deploy aprovada na branch visual-identidade-metodo-vdi-2026-12-02; main não foi alterada e a VPS não foi acessada nem publicada.
+    - **Escopo:** página pública de vendas e prévias/templates; sem alterar copy, áreas autenticadas/admin ou fluxo de publicação.
+    - **Concluído:** azul elétrico/cobalto, ciano, prata e base navy/preta aplicados às variações pública oficial, Premium e jornada, com contraste do CTA Premium revisado.
+    - **Última etapa concluída:** typecheck, testes e build aprovados no commit 4f1ab48 (89 arquivos e 364 testes).
+    - **Próximo passo:** revisão visual responsiva; seguir para merge na main somente após aprovação, pois mudanças na main podem acionar publicação na VPS.
+
+    ## 2026-12-03 — Diagnóstico e validação da paleta VDI
+
+    - **Base confirmada:** main em 0b6489d; alterações isoladas na branch visual-identidade-metodo-vdi-2026-12-02.
+    - **Falha inicial:** o workflow sem deploy no commit b30b27d passou pelo typecheck, mas três testes (361/364) falharam por expectativas acopladas à paleta anterior e à ordem exata das declarações CSS; não houve falha de compilação ou de comportamento visual. O build foi pulado após a etapa de testes.
+    - **Correção:** testes agora verificam a estrutura e os tokens atuais da paleta em vez de cores antigas e ordem textual rígida. O workflow também é acionado quando os testes visuais ou sua própria configuração mudam.
+    - **Commits da identidade visual:** 0ddee99 (registro inicial), c0d2ed4 (página oficial), a5bdd70 (prévia Premium), 2811ee2 (template jornada), b3eac90 (escopo dos tokens Premium), 93e149e (paleta clara da jornada), b29b6aa (validação sem deploy), b30b27d (contraste do CTA Premium) e 4f1ab48 (ajuste dos testes e do gatilho).
+    - **Validação final:** execução [47005620269](https://github.com/sistemacodigolucrativo/pagina-lucrativa-consolidada/actions/runs/47005620269) aprovada no commit 4f1ab48: instalação, typecheck, 89/89 arquivos de teste, 364/364 testes e build. Nenhuma publicação foi executada.
+    - **Próximo passo:** revisar desktop e mobile na branch; manter main sem alterações até aprovação explícita para integrar.
