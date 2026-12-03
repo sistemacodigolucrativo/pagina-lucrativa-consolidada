@@ -35,4 +35,4 @@
     - **Correção:** testes agora verificam a estrutura e os tokens atuais da paleta em vez de cores antigas e ordem textual rígida. O workflow também é acionado quando os testes visuais ou sua própria configuração mudam.
     - **Commits da identidade visual:** 0ddee99 (registro inicial), c0d2ed4 (página oficial), a5bdd70 (prévia Premium), 2811ee2 (template jornada), b3eac90 (escopo dos tokens Premium), 93e149e (paleta clara da jornada), b29b6aa (validação sem deploy), b30b27d (contraste do CTA Premium) e 4f1ab48 (ajuste dos testes e do gatilho).
     - **Validação final:** execução [47005620269](https://github.com/sistemacodigolucrativo/pagina-lucrativa-consolidada/actions/runs/47005620269) aprovada no commit 4f1ab48: instalação, typecheck, 89/89 arquivos de teste, 364/364 testes e build. Nenhuma publicação foi executada.
-    - **Próximo passo:** revisar desktop e mobile na branch; manter main sem alterações até aprovação explícita para integrar.
+- **Próximo passo:** revisar desktop e mobile na branch; manter main sem alterações até aprovação explícita para integrar.
