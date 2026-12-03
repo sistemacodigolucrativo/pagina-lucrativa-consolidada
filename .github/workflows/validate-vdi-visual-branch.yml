@@ -8,6 +8,9 @@ on:
       - 'client/src/index.css'
       - 'client/src/pages/PreviewPublicSales.css'
       - 'client/src/pages/PublicSalesJourneyTemplate.css'
+      - 'server/publicHeader.responsive.test.ts'
+      - 'server/publicProfile.modal.responsive.test.ts'
+      - '.github/workflows/validate-vdi-visual-branch.yml'
 
 permissions:
   contents: read
