@@ -60,3 +60,14 @@
 - **Escopo mapeado:** lockup oficial compartilhado, textos renderizados na página pública e páginas de pedido/pagamento, título de hero alterado pelo runtime, ativação e prova social, além do template estático do dashboard.
 - **Última etapa concluída:** branch, instruções remotas, logo existente, pontos de renderização e fluxo de publicação conferidos; a main estava em d8f5141.
 - **Próximo passo:** implementar o tratamento compartilhado para texto e imagem, cobrir movimento reduzido e os pontos de atualização dinâmica, sem tocar em dados comerciais ou na VPS.
+
+
+## 2026-12-03 — Implementação do brilho animado Método VDI
+
+- **Repositório:** sistemacodigolucrativo/pagina-lucrativa-consolidada, branch main.
+- **Status:** implementação preparada e enviada; validação automática da main pendente. Nenhum deploy na VPS.
+- **Implementado:** tratamento compartilhado de menções renderizadas; brilho da esquerda para a direita no texto e no lockup oficial; tratamento do título atualizado pelo runtime; aplicações nas páginas públicas, informativas e de pedido/pagamento, toast e dashboard-template; movimento reduzido sem animação. Os assets oficiais, textos, dados e funcionalidades foram preservados.
+- **Testes acrescentados:** divisão de menções sem alterar texto/espaçamento e contratos de uso, animação e movimento reduzido.
+- **Limite tipográfico:** a main contém lockups rasterizados, mas nenhum arquivo de fonte oficial. O CSS mantém a paleta e o acabamento de referência; os contornos tipográficos do logo continuam exatos apenas nos lockups de imagem.
+- **Última etapa concluída:** implementação, testes e documentação enviados à main; resultado do workflow ainda não observado.
+- **Próximo passo:** conferir typecheck, testes e build no workflow; corrigir qualquer falha, gerar e inspecionar a prévia animada e registrar o resultado final.

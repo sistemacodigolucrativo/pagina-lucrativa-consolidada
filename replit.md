@@ -34,3 +34,11 @@
 - Não executar migrations nem alterar dados de produção como parte de uma refatoração visual.
 - O projeto usa pnpm e `pnpm-lock.yaml`. Instalação/atualização de pacotes deve seguir o gerenciador de pacotes do workspace e manter manifesto e lockfile coerentes. Não contorne bloqueios de segurança do registry; atualize a dependência direta que traz o pacote vulnerável.
 - A baseline inicial tinha assertions de teste dependentes de markup antigo. Se a estrutura renderizada mudar de forma intencional, atualize essas assertions para validar o contrato atual e mantenha verificações de comportamento/ordem.
+
+## Prompt de continuidade — identidade visual animada Método VDI
+
+Retome o trabalho diretamente no repositório remoto sistemacodigolucrativo/pagina-lucrativa-consolidada. Antes de editar, leia docs/PROGRESSO-DESENVOLVIMENTO.md e a seção mais recente de docs/REPLIT_AGENT_STATUS.md; confirme main, commit atual e o workflow associado.
+
+A implementação do brilho metálico azul/prata está na main e aguarda validação automática. Confira typecheck, suíte de testes e build; corrija apenas falhas relacionadas a esta alteração. Depois gere e inspecione a prévia HTML animada, atualize os dois registros com os resultados e o próximo passo. Preserve os assets oficiais, conteúdo, funcionalidades e dados comerciais. A árvore remota contém logos rasterizados, mas nenhuma fonte oficial; não afirme que os contornos tipográficos inline são idênticos ao logo. Se uma fonte ou versão vetorial oficial for fornecida, use-a para substituir a aproximação CSS. Não acesse nem publique na VPS: o job de publicação exige acionamento manual e pertence ao usuário.
+
+O arquivo de continuidade do repositório é replit.md; não crie uma cópia .replit.md.

@@ -1,4 +1,4 @@
-import { VdiBrand } from "@/components/VdiBrand";
+import { VdiBrand, VdiBrandText } from "@/components/VdiBrand";
 import { FormEvent, type KeyboardEvent as ReactKeyboardEvent, type TouchEvent, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, LogIn, Menu, MessageCircle, Star, X } from "lucide-react";
 import { useLocation } from "wouter";
@@ -347,7 +347,7 @@ export default function Home({ content: providedContent }: { content?: PublicSal
     if (activeTestimonialIndex >= testimonialItems.length) setActiveTestimonialIndex(0);
   }, [activeTestimonialIndex, testimonialItems.length]);
 
-  return <div className="sales-page reference-page">
+  return <VdiBrandText><div className="sales-page reference-page">
     <header className="site-header">
       <div className="shell nav">
         <a href="#inicio" aria-label="Método VDI — início" onClick={closeMenu}><Brand /></a>
@@ -572,5 +572,5 @@ export default function Home({ content: providedContent }: { content?: PublicSal
     </footer>
     <PublicConversionCta />
     <div className="member-chat-fab-wrap"><button type="button" className="member-chat-fab" aria-label="Chat de membros" aria-disabled="true" title="Chat de membros — em breve"><MessageCircle size={30} strokeWidth={2.2} /></button></div>
-  </div>;
+  </div></VdiBrandText>;
 }

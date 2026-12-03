@@ -34,4 +34,29 @@ describe("Identidade visual oficial VDI", () => {
     expect(source("client/src/pages/PublicHome.tsx")).toContain("<VdiLoading label=");
     expect(source("client/public/vdi-loading.css")).toContain("prefers-reduced-motion");
   });
+  it("aplica o brilho animado às menções visíveis e ao lockup, respeitando movimento reduzido", () => {
+    const brandCss = source("client/src/components/VdiBrand.css");
+    expect(brandCss).toContain(".vdi-brand-phrase::after");
+    expect(brandCss).toContain("@keyframes vdi-brand-wave");
+    expect(brandCss).toContain("from { background-position: 100% center; }");
+    expect(brandCss).toContain("to { background-position: 0% center; }");
+    expect(brandCss).toContain("@media (prefers-reduced-motion: reduce)");
+    expect(brandCss).toContain(".vdi-horizontal-lockup__shine");
+    expect(source("client/src/components/PublicSalesCopyRuntime.tsx")).toContain("appendVdiBrandText");
+    expect(source("client/src/components/PublicSalesCopyRuntime.tsx")).toContain('phrase.setAttribute("aria-label", label)');
+    for (const path of [
+      "client/src/pages/Home.tsx",
+      "client/src/pages/PublicInfoPage.tsx",
+      "client/src/pages/ApplicationTracking.tsx",
+      "client/src/pages/ApplicationConfirmation.tsx",
+      "client/src/pages/ApplicationPayment.tsx",
+      "client/src/pages/ApplicationPaymentMethods.tsx",
+      "client/src/pages/ApplicationPersonalization.tsx",
+      "client/src/components/VioletaNeonActivationCard.tsx",
+      "client/src/components/PublicSocialProofToast.tsx",
+    ]) expect(source(path)).toContain("VdiBrandText");
+    expect(source("dashboard-template/styles.css")).toContain(".brand-logo-wrap::after");
+    expect(source("dashboard-template/styles.css")).toContain("@keyframes vdi-brand-wave");
+  });
+
 });

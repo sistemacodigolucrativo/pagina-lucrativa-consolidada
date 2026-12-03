@@ -1,4 +1,4 @@
-import { VdiBrand } from "@/components/VdiBrand";
+import { VdiBrand, VdiBrandText } from "@/components/VdiBrand";
 import PaymentReceivingDetails, { type PaymentReceivingData, type ReceivingPaymentMethod } from "@/components/PaymentReceivingDetails";
 import { trpc } from "@/lib/trpc";
 import { copyTextToClipboard } from "@/lib/clipboard";
@@ -111,19 +111,19 @@ export default function ApplicationPayment() {
   }
 
   if (!trackingCode) {
-    return <main className="access-page"><section className="access-card"><a href={withAppBase("/")} className="access-back"><ArrowLeft size={15} /> Voltar</a><h1>Pedido não informado.</h1><p>Não foi possível identificar o código do pedido para carregar o pagamento.</p></section></main>;
+    return <VdiBrandText><main className="access-page"><section className="access-card"><a href={withAppBase("/")} className="access-back"><ArrowLeft size={15} /> Voltar</a><h1>Pedido não informado.</h1><p>Não foi possível identificar o código do pedido para carregar o pagamento.</p></section></main></VdiBrandText>;
   }
 
   if (!paymentAccessToken) {
-    return <main className="access-page"><section className="access-card"><a href={withAppBase(`/pedido/acompanhar?codigo=${encodeURIComponent(trackingCode)}`)} className="access-back"><ArrowLeft size={15} /> Voltar</a><h1>Acesso de pagamento não disponível.</h1><p>Por segurança, esta página precisa ser aberta a partir do pedido recém-registrado ou após confirmar o código e o e-mail no acompanhamento.</p><a className="btn btn-primary mt-5" href={withAppBase(`/pedido/acompanhar?codigo=${encodeURIComponent(trackingCode)}`)}>Confirmar meus dados</a></section></main>;
+    return <VdiBrandText><main className="access-page"><section className="access-card"><a href={withAppBase(`/pedido/acompanhar?codigo=${encodeURIComponent(trackingCode)}`)} className="access-back"><ArrowLeft size={15} /> Voltar</a><h1>Acesso de pagamento não disponível.</h1><p>Por segurança, esta página precisa ser aberta a partir do pedido recém-registrado ou após confirmar o código e o e-mail no acompanhamento.</p><a className="btn btn-primary mt-5" href={withAppBase(`/pedido/acompanhar?codigo=${encodeURIComponent(trackingCode)}`)}>Confirmar meus dados</a></section></main></VdiBrandText>;
   }
 
   if (payment.isPending || (paymentAccessToken && !payment.data)) {
-    return <main className="grid min-h-screen place-items-center bg-[#050505] p-6 text-zinc-300"><Loader2 className="size-7 animate-spin text-emerald-300" /></main>;
+    return <VdiBrandText><main className="grid min-h-screen place-items-center bg-[#050505] p-6 text-zinc-300"><Loader2 className="size-7 animate-spin text-emerald-300" /></main></VdiBrandText>;
   }
 
   if (!payment.data) {
-    return <main className="access-page"><section className="access-card"><a href={withAppBase("/")} className="access-back"><ArrowLeft size={15} /> Voltar</a><h1>Pedido não encontrado.</h1><p>Confira o código recebido e tente novamente.</p></section></main>;
+    return <VdiBrandText><main className="access-page"><section className="access-card"><a href={withAppBase("/")} className="access-back"><ArrowLeft size={15} /> Voltar</a><h1>Pedido não encontrado.</h1><p>Confira o código recebido e tente novamente.</p></section></main></VdiBrandText>;
   }
 
   const application = payment.data;
@@ -167,7 +167,7 @@ export default function ApplicationPayment() {
     other: "Outra forma de pagamento",
   };
 
-  return <main className="min-h-screen overflow-x-hidden bg-[#050505] px-4 py-6 text-zinc-100 sm:px-6 lg:px-8">
+  return <VdiBrandText><main className="min-h-screen overflow-x-hidden bg-[#050505] px-4 py-6 text-zinc-100 sm:px-6 lg:px-8">
     <section className="mx-auto w-full max-w-5xl space-y-6">
       <a href={withAppBase("/")} className="inline-flex items-center gap-2 text-sm text-zinc-400 hover:text-emerald-200"><ArrowLeft size={15} /> Voltar para o Método VDI</a>
 
@@ -220,5 +220,5 @@ export default function ApplicationPayment() {
         </div>
       </section>
     </section>
-  </main>;
+  </main></VdiBrandText>;
 }

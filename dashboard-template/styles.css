@@ -111,8 +111,32 @@ button {
   height: clamp(70px, 20vw, 90px);
 }
 
+.brand-logo-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: .58;
+  mix-blend-mode: screen;
+  background: linear-gradient(108deg, transparent 42%, rgba(255,255,255,.10) 47%, rgba(255,255,255,.92) 50%, rgba(0,218,255,.36) 54%, transparent 61%);
+  background-size: 240% 100%;
+  background-position: 100% center;
+  background-repeat: no-repeat;
+  -webkit-mask-image: url("./vdi-horizontal.avif");
+  mask-image: url("./vdi-horizontal.avif");
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  animation: vdi-brand-wave 7.2s linear infinite;
+}
+
 .brand img {
   position: relative;
+  z-index: 1;
   width: clamp(174px, 52vw, 224px);
   height: clamp(70px, 20vw, 90px);
   display: block;
@@ -518,11 +542,23 @@ body.is-fullscreen .fullscreen-close {
   }
 }
 
+
+@keyframes vdi-brand-wave {
+  from { background-position: 100% center; }
+  to { background-position: 0% center; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+
+  .brand-logo-wrap::after {
+    animation: none !important;
+    background-position: 50% center;
+    opacity: .26;
   }
 }

@@ -1,4 +1,4 @@
-import { VdiBrand } from "@/components/VdiBrand";
+import { VdiBrand, VdiBrandText } from "@/components/VdiBrand";
 import PaymentReceivingDetails, { type PaymentReceivingData, type ReceivingPaymentMethod } from "@/components/PaymentReceivingDetails";
 import { trpc } from "@/lib/trpc";
 import { copyTextToClipboard } from "@/lib/clipboard";
@@ -96,10 +96,10 @@ export default function ApplicationPaymentMethods() {
     uploadReceipt.mutate({ trackingCode, paymentAccessToken, dataUrl: receiptDataUrl, contentType: receiptFile.type as typeof allowedReceiptTypes[number], originalName: receiptFile.name });
   }
 
-  if (!trackingCode) return <main className="access-page"><section className="access-card"><a href={withAppBase("/")} className="access-back"><ArrowLeft size={15} /> Voltar</a><h1>Pedido não informado.</h1><p>Não foi possível identificar o pedido.</p></section></main>;
-  if (!paymentAccessToken) return <main className="access-page"><section className="access-card"><a href={withAppBase(`/pedido/acompanhar?codigo=${encodeURIComponent(trackingCode)}`)} className="access-back"><ArrowLeft size={15} /> Voltar</a><h1>Acesso de pagamento não disponível.</h1><p>Confirme o código e o e-mail do pedido no acompanhamento para abrir os meios de pagamento.</p><a className="btn btn-primary mt-5" href={withAppBase(`/pedido/acompanhar?codigo=${encodeURIComponent(trackingCode)}`)}>Confirmar meus dados</a></section></main>;
-  if (payment.isPending) return <main className="grid min-h-screen place-items-center bg-[#050505] p-6 text-zinc-300"><Loader2 className="size-7 animate-spin text-emerald-300" /></main>;
-  if (!payment.data) return <main className="access-page"><section className="access-card"><a href={withAppBase("/")} className="access-back"><ArrowLeft size={15} /> Voltar</a><h1>Pedido não encontrado.</h1><p>Confira o código recebido e tente novamente.</p></section></main>;
+  if (!trackingCode) return <VdiBrandText><main className="access-page"><section className="access-card"><a href={withAppBase("/")} className="access-back"><ArrowLeft size={15} /> Voltar</a><h1>Pedido não informado.</h1><p>Não foi possível identificar o pedido.</p></section></main></VdiBrandText>;
+  if (!paymentAccessToken) return <VdiBrandText><main className="access-page"><section className="access-card"><a href={withAppBase(`/pedido/acompanhar?codigo=${encodeURIComponent(trackingCode)}`)} className="access-back"><ArrowLeft size={15} /> Voltar</a><h1>Acesso de pagamento não disponível.</h1><p>Confirme o código e o e-mail do pedido no acompanhamento para abrir os meios de pagamento.</p><a className="btn btn-primary mt-5" href={withAppBase(`/pedido/acompanhar?codigo=${encodeURIComponent(trackingCode)}`)}>Confirmar meus dados</a></section></main></VdiBrandText>;
+  if (payment.isPending) return <VdiBrandText><main className="grid min-h-screen place-items-center bg-[#050505] p-6 text-zinc-300"><Loader2 className="size-7 animate-spin text-emerald-300" /></main></VdiBrandText>;
+  if (!payment.data) return <VdiBrandText><main className="access-page"><section className="access-card"><a href={withAppBase("/")} className="access-back"><ArrowLeft size={15} /> Voltar</a><h1>Pedido não encontrado.</h1><p>Confira o código recebido e tente novamente.</p></section></main></VdiBrandText>;
 
   const application = payment.data;
   const { paymentLinks } = payment.data;
@@ -115,7 +115,7 @@ export default function ApplicationPaymentMethods() {
     <a href={instructionsUrl} className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-emerald-300/35 px-4 py-2 text-sm font-semibold text-emerald-100 hover:bg-emerald-300/10 sm:w-auto">Continuar pagamento <ArrowRight className="size-4" /></a>
   </article>;
 
-  return <main className="min-h-screen overflow-x-hidden bg-[#050505] px-4 py-6 text-zinc-100 sm:px-6 lg:px-8">
+  return <VdiBrandText><main className="min-h-screen overflow-x-hidden bg-[#050505] px-4 py-6 text-zinc-100 sm:px-6 lg:px-8">
     <section className="mx-auto w-full max-w-4xl space-y-6">
       <a href={withAppBase("/")} className="inline-flex items-center gap-2 text-sm text-zinc-400 hover:text-emerald-200"><ArrowLeft size={15} /> Voltar para o Método VDI</a>
       <header className="min-w-0 rounded-3xl border border-emerald-300/20 bg-zinc-950/80 p-5 shadow-2xl sm:p-7">
@@ -170,5 +170,5 @@ export default function ApplicationPaymentMethods() {
         </section>
       </div> : null}
     </section>
-  </main>;
+  </main></VdiBrandText>;
 }

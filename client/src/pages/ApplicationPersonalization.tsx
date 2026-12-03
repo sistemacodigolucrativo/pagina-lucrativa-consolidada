@@ -1,4 +1,5 @@
 import { VdiBrand } from "@/components/VdiBrand";
+import { VdiBrandText } from "@/components/VdiBrand";
 import { withAppBase } from "@/lib/devPath";
 import { trpc } from "@/lib/trpc";
 import { PhoneInput } from "@/components/PhoneInput";
@@ -33,7 +34,7 @@ export default function ApplicationPersonalization() {
   const complete = trpc.public.completePersonalization.useMutation({
     onSuccess: data => {
       setDoneEmail(data.email);
-      toast.success("Método VDI configurado.");
+      toast.success(<VdiBrandText>Método VDI configurado.</VdiBrandText>);
     },
     onError: error => toast.error(error.message),
   });

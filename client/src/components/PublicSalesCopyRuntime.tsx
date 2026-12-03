@@ -10,6 +10,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { withAppBase } from "@/lib/devPath";
+import { splitVdiBrandText } from "@shared/vdiBrandText";
 import { getPublicSalesPresentation } from "@/lib/publicSalesPresentation";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
@@ -190,6 +191,30 @@ function preventFloatingActionOverlap() {
   }
 }
 
+function appendVdiBrandText(parent: HTMLElement, value: string) {
+  const fragment = document.createDocumentFragment();
+  for (const part of splitVdiBrandText(value)) {
+    if (part.type === "text") {
+      fragment.append(document.createTextNode(part.value));
+      continue;
+    }
+    const phrase = document.createElement("span");
+    phrase.className = "vdi-brand-phrase";
+    const label = `${part.method}${part.separator}${part.acronym}`;
+    phrase.dataset.vdiBrand = label;
+    phrase.setAttribute("role", "img");
+    phrase.setAttribute("aria-label", label);
+    const method = document.createElement("span");
+    method.className = "vdi-brand-word vdi-brand-word--method";
+    method.textContent = part.method;
+    const acronym = document.createElement("span");
+    acronym.className = "vdi-brand-word vdi-brand-word--acronym";
+    acronym.textContent = part.acronym;
+    phrase.append(method, document.createTextNode(part.separator), acronym);
+    fragment.append(phrase);
+  }
+  parent.replaceChildren(fragment);
+}
 function applyHeroTitle(overrides: PublicSalesCopyOverrides, ready: boolean) {
   document
     .querySelectorAll<HTMLHeadingElement>(HERO_TITLE_SELECTOR)
@@ -209,9 +234,13 @@ function applyHeroTitle(overrides: PublicSalesCopyOverrides, ready: boolean) {
       const { accent, remainder } = splitPublicHeroTitle(title);
       const accentNode = document.createElement("span");
       accentNode.className = "public-hero-title-accent";
-      accentNode.textContent = accent;
+      appendVdiBrandText(accentNode, accent);
       element.replaceChildren(accentNode);
-      if (remainder) element.append(document.createTextNode(` ${remainder}`));
+      if (remainder) {
+        const remainderNode = document.createElement("span");
+        appendVdiBrandText(remainderNode, remainder);
+        element.append(document.createTextNode(" "), remainderNode);
+      }
       element.dataset.publicHeroTitle = title;
       element.classList.add("public-hero-title-ready");
     });

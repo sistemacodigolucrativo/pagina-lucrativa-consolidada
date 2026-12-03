@@ -463,3 +463,26 @@ Continuar o Marco 8 sem tocar no banco remoto: validar o modo desktop em aparelh
 ### Próximo passo exato
 
 Implementar um renderizador compartilhado para menções em texto e a onda de brilho no lockup oficial; tratar o título público reescrito pelo runtime; aplicar aos fluxos visíveis mapeados e ao template do dashboard; incluir movimento reduzido e testes. Depois executar typecheck, testes e build, registrar o resultado, produzir a prévia animada e deixar o deploy manual para o usuário.
+
+
+## Atualização — implementação da identidade visual animada (2026-12-03)
+
+### Alterações concluídas nesta fase
+
+- Preservado o arquivo oficial do logo; o lockup existente recebe uma camada de brilho mascarada pela própria imagem.
+- A árvore remota não contém arquivos de fonte; as menções em linha usam uma aproximação CSS metálica/azul, enquanto os lockups de imagem mantêm os contornos oficiais exatos. Se o usuário fornecer a fonte ou o vetor oficial, a tipografia em linha poderá ser substituída por uma correspondência exata.
+- Criado um renderizador de texto que mantém a copy original e aplica prata metálica a “MÉTODO”, azul/ciano a “VDI” e uma faixa luminosa horizontal compartilhada.
+- Aplicado à página pública inteira e às páginas informativas, acompanhamento, confirmação, pagamento e personalização, além do cartão de ativação e da prova social.
+- O título público atualizado imperativamente pelo runtime usa o mesmo tratamento; o template estático do dashboard usa a arte oficial como máscara.
+- A preferência por movimento reduzido deixa um reflexo estático. Rótulos acessíveis, metadados, copy, dados e funcionalidades comerciais não foram alterados.
+- Adicionados testes do segmentador de texto e contratos de integração, animação e movimento reduzido.
+
+### Validação e limites
+
+- Implementação e testes enviados diretamente à main. O workflow automático ainda está em andamento; typecheck, suíte completa e build só serão declarados após observar o resultado.
+- Nenhum banco, VPS ou processo de deploy foi acessado. Push na main executa validação; a publicação continua manual.
+- Uma página HTML animada de demonstração será produzida e revisada após a validação do código.
+
+### Próximo passo exato
+
+Acompanhar o workflow iniciado pelo push de implementação; confirmar typecheck, todos os testes e build. Corrigir falhas caso existam, então produzir a prévia animada e registrar o resultado final sem disparar workflow_dispatch.

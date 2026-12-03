@@ -3,6 +3,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { withAppBase } from "@/lib/devPath";
+import { VdiBrandText } from "@/components/VdiBrand";
 import { normalizeEmail } from "@shared/contactValidation";
 import { applicationActivationStatusLabel, applicationPaymentStatusLabel } from "@shared/applications";
 import { savePaymentAccessToken } from "@/lib/applicationPaymentAccess";
@@ -46,7 +47,7 @@ export default function ApplicationTracking() {
     setLocation(`/pedido/acompanhar?codigo=${encodeURIComponent(nextCode)}`);
   }
 
-  if (result && state === "approved") return <main className="access-page"><div className="w-full max-w-xl">
+  if (result && state === "approved") return <VdiBrandText><main className="access-page"><div className="w-full max-w-xl">
     <Link href="/" className="access-back">← Voltar para o Método VDI</Link>
     <section className="mt-5 rounded-2xl border border-emerald-300/25 bg-emerald-300/10 p-5 text-center">
       <CheckCircle2 className="mx-auto size-9 text-emerald-200" />
@@ -54,9 +55,9 @@ export default function ApplicationTracking() {
       <p className="mt-3 text-sm leading-6 text-emerald-50">Seu Método VDI foi liberado para personalização.</p>
       {result.access ? <a className="btn btn-primary mt-5 w-full justify-center sm:w-auto" href={withAppBase(result.access.personalizationUrl)}>Personalizar meu Método VDI <ArrowRight size={16} /></a> : null}
     </section>
-  </div></main>;
+  </div></main></VdiBrandText>;
 
-  if (result && state) return <main className="access-page"><div className="access-card">
+  if (result && state) return <VdiBrandText><main className="access-page"><div className="access-card">
     <Link href="/" className="access-back">← Voltar para o Método VDI</Link>
     <div className="access-seal">{state === "approved" ? <CheckCircle2 size={25} /> : state === "rejected" ? <XCircle size={25} /> : <ClipboardCheck size={25} />}</div>
     <span className="office-eyebrow">Acompanhamento do pedido</span>
@@ -92,9 +93,9 @@ export default function ApplicationTracking() {
       {result.nextAction === "pay" || result.nextAction === "retry_receipt" ? <a className="btn btn-primary" href={withAppBase(`/pedido/${encodeURIComponent(result.trackingCode ?? "")}/pagamento`)}>Ir para meios de pagamento <ArrowRight size={16} /></a> : null}
       <Link href="/" className="btn btn-ghost">Voltar à estrutura</Link>
     </div>
-  </div></main>;
+  </div></main></VdiBrandText>;
 
-  return <main className="access-page"><div className="access-card">
+  return <VdiBrandText><main className="access-page"><div className="access-card">
     <Link href="/" className="access-back">← Voltar para o Método VDI</Link>
     <div className="access-seal"><ClipboardCheck size={25} /></div>
     <span className="office-eyebrow">Acompanhamento do pedido</span>
@@ -108,5 +109,5 @@ export default function ApplicationTracking() {
     </form>
 
     {lookup.isFetching ? <p className="access-note">Consultando o andamento do pedido...</p> : lookup.error ? <p className="application-error">Não localizamos um pedido com estes dados. Confira se o código e o e-mail foram digitados corretamente, ou se este pedido realmente existe.</p> : null}
-  </div></main>;
+  </div></main></VdiBrandText>;
 }

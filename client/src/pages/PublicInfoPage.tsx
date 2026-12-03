@@ -1,4 +1,4 @@
-import { VdiBrand } from "@/components/VdiBrand";
+import { VdiBrand, VdiBrandText } from "@/components/VdiBrand";
 import { withAppBase } from "@/lib/devPath";
 import { PUBLIC_SALES_FAQ } from "@shared/publicSalesFaq";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
@@ -97,7 +97,7 @@ function PublicInfoPage({ pageKey }: { pageKey: PublicPageKey }) {
   const page = pages[pageKey];
   const isFaqPage = pageKey === "faq";
 
-  return <main className="sales-page public-info-page">
+  return <VdiBrandText><main className="sales-page public-info-page">
     <section className="public-info-hero">
       <div className="shell">
         <a className="preview-back-link" href={withAppBase("/")}><ArrowLeft size={16} /> Voltar para a página pública</a>
@@ -120,5 +120,5 @@ function PublicInfoPage({ pageKey }: { pageKey: PublicPageKey }) {
       </div>
       {isFaqPage ? <div className="shell public-info-cta"><a className="btn btn-primary" href={withAppBase("/#f")}>Quero ativar minha estrutura <ArrowUpRight size={16} /></a><a className="btn btn-ghost" href={withAppBase("/")}>Voltar para a página pública</a></div> : null}
     </section>
-  </main>;
+  </main></VdiBrandText>;
 }

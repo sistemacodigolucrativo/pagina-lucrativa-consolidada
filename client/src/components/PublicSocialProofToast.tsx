@@ -15,6 +15,7 @@ import {
   type PublicToastTemplate,
 } from "@shared/publicToastSystem";
 import { withAppBase } from "@/lib/devPath";
+import { VdiBrandText } from "@/components/VdiBrand";
 
 export const PUBLIC_TOAST_PREVIEW_EVENT = "codigo-lucrativo:toast-preview";
 
@@ -72,9 +73,9 @@ function renderTemplate(message: string, displayedNames?: Set<string>) {
   return { message: message.replaceAll("{{nome}}", displayName).replaceAll("{{cidade}}", city), displayName };
 }
 function colorizedMessage(message: string, displayName: string, nameColor: string): ReactNode {
-  if (!displayName || !message.includes(displayName)) return message;
+  if (!displayName || !message.includes(displayName)) return <VdiBrandText>{message}</VdiBrandText>;
   const [before, ...rest] = message.split(displayName);
-  return <>{before}<span className="public-social-proof-toast-name" style={{ color: nameColor }}>{displayName}</span>{rest.join(displayName)}</>;
+  return <VdiBrandText>{before}<span className="public-social-proof-toast-name" style={{ color: nameColor }}>{displayName}</span>{rest.join(displayName)}</VdiBrandText>;
 }
 
 function isVisibleElement(element: HTMLElement | null) {
