@@ -26,7 +26,6 @@
     - **Escopo:** página pública de vendas e prévias/templates; sem alterar copy, áreas autenticadas/admin ou fluxo de publicação.
     - **Concluído:** azul elétrico/cobalto, ciano, prata e base navy/preta aplicados às variações pública oficial, Premium e jornada, com contraste do CTA Premium revisado.
     - **Última etapa concluída:** typecheck, testes e build aprovados no commit 4f1ab48 (89 arquivos e 364 testes).
-    - **Próximo passo:** revisão visual responsiva; seguir para merge na main somente após aprovação, pois mudanças na main podem acionar publicação na VPS.
 
     ## 2026-12-03 — Diagnóstico e validação da paleta VDI
 
