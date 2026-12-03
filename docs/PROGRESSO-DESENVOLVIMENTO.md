@@ -39,3 +39,14 @@
 - **Validação da branch:** execução [47007296348](https://github.com/sistemacodigolucrativo/pagina-lucrativa-consolidada/actions/runs/47007296348) aprovada; typecheck, testes (89/89 arquivos; 364/364 testes) e build passaram.
 - **Validação da main:** execução [47007480670](https://github.com/sistemacodigolucrativo/pagina-lucrativa-consolidada/actions/runs/47007480670) aprovada; typecheck, testes e build passaram; o job de publicação foi ignorado no push. Nenhuma publicação na VPS foi executada.
 - **Próximo passo:** publicação manual na VPS pelo usuário.
+
+
+## 2026-12-03 — Faixa horizontal de recursos na página inicial
+
+- **Repositório:** sistemacodigolucrativo/pagina-lucrativa-consolidada; alteração feita somente na branch main.
+- **Pedido:** transformar a seção ‘O que a estrutura reúne’ em uma faixa marquee premium, responsiva, contínua e acessível.
+- **Status:** implementação enviada; validação automática do GitHub em andamento. Deploy da VPS continua manual e não foi acionado.
+- **Escopo:** alteração limitada à seção da página inicial e aos estilos correspondentes. Os campos structure_summary, group1, group1items, group2 e group2items e seus valores permanecem intactos; os seis rótulos continuam derivados dos dados editáveis no painel.
+- **Comportamento:** animação contínua com repetição sem intervalo, pausa ao passar o mouse ou focar com teclado; textos sem quebra, sem cartões e sem barra visível. A preferência por movimento reduzido desativa a animação e mantém a faixa navegável horizontalmente por toque/teclado.
+- **Última etapa concluída:** conteúdo e estilos da faixa atualizados na main; aguardando typecheck, testes e build.
+- **Próximo passo:** registrar o resultado da validação automática; a publicação na VPS será feita manualmente pelo usuário.

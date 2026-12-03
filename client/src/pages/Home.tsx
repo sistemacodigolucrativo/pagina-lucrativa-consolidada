@@ -234,6 +234,16 @@ export default function Home({ content: providedContent }: { content?: PublicSal
     return saved?.imageUrl ? withAppBase(saved.imageUrl) : fallback ? withAppBase(fallback) : null;
   };
   const heroImage = resolveSectionImage(heroSection.id, heroSection.defaultImage);
+  const structureGroup1Title = publicCopy(content, "structure_summary", "group1", "Método e estrutura");
+  const structureGroup1Items = publicCopy(content, "structure_summary", "group1items", "Método · Perfil · Escritório").split("·").map(item => item.trim()).filter(Boolean);
+  const structureGroup2Title = publicCopy(content, "structure_summary", "group2", "Operação organizada");
+  const structureGroup2Items = publicCopy(content, "structure_summary", "group2items", "Campanhas · Pedidos · Conteúdos").split("·").map(item => item.trim()).filter(Boolean);
+  const structureMarqueeItems = [
+    { label: structureGroup1Title, featured: true },
+    ...structureGroup1Items.slice(-1).map(label => ({ label, featured: false })),
+    { label: structureGroup2Title, featured: true },
+    ...structureGroup2Items.map(label => ({ label, featured: false })),
+  ].filter(item => item.label.trim());
   useEffect(() => {
     if (sectionImages.isLoading || socialProof.isLoading) return;
     const targetId = window.location.hash.slice(1);
@@ -421,9 +431,18 @@ export default function Home({ content: providedContent }: { content?: PublicSal
         <StructureDigitalShowcase image={heroImage} imageAlt={heroSection.defaultAlt} content={content} />
 
       <section className="sales-proof" aria-label="O que a estrutura reúne">
-        <div className="shell sales-proof-grid">
-          <div className="sales-proof-group"><strong>{publicCopy(content, "structure_summary", "group1", "Método e estrutura")}</strong><div className="sales-proof-items">{publicCopy(content, "structure_summary", "group1items", "Método · Perfil · Escritório").split("·").map(item => <span key={item.trim()}>{item.trim()}</span>)}</div></div>
-          <div className="sales-proof-group"><strong>{publicCopy(content, "structure_summary", "group2", "Operação organizada")}</strong><div className="sales-proof-items">{publicCopy(content, "structure_summary", "group2items", "Campanhas · Pedidos · Conteúdos").split("·").map(item => <span key={item.trim()}>{item.trim()}</span>)}</div></div>
+        <div className="shell">
+          <div className="sales-proof-marquee" role="group" aria-label={structureMarqueeItems.map(({ label }) => label).join(", ")} tabIndex={0}>
+            <div className="sales-proof-marquee__track">
+              {[0, 1].map(copyIndex => (
+                <ul key={copyIndex} className="sales-proof-marquee__group" aria-hidden={copyIndex === 1}>
+                  {structureMarqueeItems.map(({ label, featured }, itemIndex) => (
+                    <li key={copyIndex + "-" + itemIndex + "-" + label} className={"sales-proof-marquee__item" + (featured ? " is-featured" : "")}>{label}</li>
+                  ))}
+                </ul>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
