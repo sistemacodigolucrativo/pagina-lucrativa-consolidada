@@ -1,0 +1,42 @@
+name: Validar identidade visual VDI
+
+on:
+  push:
+    branches:
+      - visual-identidade-metodo-vdi-2026-12-02
+    paths:
+      - 'client/src/index.css'
+      - 'client/src/pages/PreviewPublicSales.css'
+      - 'client/src/pages/PublicSalesJourneyTemplate.css'
+      - 'server/publicHeader.responsive.test.ts'
+      - 'server/publicProfile.modal.responsive.test.ts'
+      - '.github/workflows/validate-vdi-visual-branch.yml'
+      - '.github/workflows/deploy-vps.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Check, testes e build (sem deploy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout da branch
+        uses: actions/checkout@v4
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Ativar pnpm 10.4.1
+        run: |
+          corepack enable
+          corepack prepare pnpm@10.4.1 --activate
+      - name: Instalar dependências
+        run: pnpm install --frozen-lockfile
+      - name: Typecheck
+        run: pnpm check
+      - name: Testes
+        run: pnpm test
+      - name: Build
+        run: pnpm build

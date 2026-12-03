@@ -61,6 +61,7 @@ jobs:
         run: pnpm build
 
   deploy:
+    if: github.event_name == 'workflow_dispatch'
     name: Publicar release na VPS
     needs: validate
     runs-on: ubuntu-latest

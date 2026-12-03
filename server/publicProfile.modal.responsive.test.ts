@@ -38,9 +38,9 @@ describe("public profile summary and modal", () => {
     expect(cssSource).toContain(".affiliate-profile-hero { max-width: none;");
     expect(cssSource).toContain(".affiliate-profile-summary { display: flex;");
     expect(cssSource).toContain(".affiliate-profile-avatar { flex: 0 0 auto; width: 48px; height: 48px;");
-    expect(cssSource).toContain(".affiliate-profile-presenter { display: block; overflow: hidden; color: #D98A28;");
+    expect(cssSource).toContain(".affiliate-profile-presenter { display: block; overflow: hidden; color: var(--gold);");
     expect(cssSource).toContain(".affiliate-profile-name { display: block;");
-    expect(cssSource).toContain("color: #D98A28; font: 760 clamp(13px, 4cqw, 16px)/1.16");
+    expect(cssSource).toContain("color: var(--gold); font: 760 clamp(13px, 4cqw, 16px)/1.16");
     expect(cssSource).toContain("overflow-wrap: anywhere;");
     const nameRule = cssSource.match(/\\.affiliate-profile-name \\{[^}]+\\}/)?.[0] ?? "";
     expect(nameRule).not.toContain("text-overflow");

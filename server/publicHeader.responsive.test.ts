@@ -51,9 +51,10 @@ describe("public responsive header and hero layout", () => {
 
   it("keeps the navbar sticky and the hero presentation responsive", () => {
     expect(cssSource).toContain('.site-header { position: sticky; top: 0; z-index: 50;');
-    expect(cssSource).toContain('.sales-page { min-height: 100vh; overflow: clip;');
+    expect(cssSource).toContain('.sales-page {');
+    expect(cssSource).toContain('min-height: 100vh; overflow: clip;');
     expect(cssSource).toContain('.affiliate-banner { position: relative;');
-    expect(cssSource).toContain('margin: 0; border-bottom: 1px solid rgba(3, 214, 96, .16);');
+    expect(cssSource).toContain('margin: 0; border-bottom: 1px solid rgba(var(--brand-rgb), .16);');
     expect(cssSource).toContain('.affiliate-profile-hero { max-width: none;');
     expect(cssSource).toContain('.affiliate-profile-summary { display: flex;');
     expect(cssSource).toContain('.sales-hero { position: relative;');
@@ -204,7 +205,8 @@ describe("public responsive header and hero layout", () => {
     expect(cssSource).toContain('#b7b0a1');
     expect(cssSource).toContain('animation: violeta-border-orbit 6.8s linear infinite');
     expect(cssSource).not.toContain('radial-gradient(circle at 80% 0%, rgba(209, 140, 255');
-    expect(cssSource).toContain('.violeta-neon-seal { position: absolute; top: 36px;');
+    expect(cssSource).toContain('.violeta-neon-seal {');
+    expect(cssSource).toContain('position: absolute; top: 36px; right: 18px;');
     expect(violetaSource).toContain('onSubmit={onSubmit}');
   });
 
