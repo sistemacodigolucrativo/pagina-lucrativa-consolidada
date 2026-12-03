@@ -202,8 +202,8 @@
   border: 1px solid rgba(191, 219, 254, 0.72);
   border-radius: 999px;
   padding: 11px 17px;
-  color: #ffffff;
-  background: linear-gradient(135deg, #075BEA, #0B70FF 56%, #48D5FF);
+  color: #00060D;
+  background: linear-gradient(135deg, #0B70FF, #0B70FF 56%, #48D5FF);
   box-shadow:
     0 12px 34px rgba(37, 99, 235, 0.28),
     inset 0 1px 0 rgba(255, 255, 255, 0.28);
