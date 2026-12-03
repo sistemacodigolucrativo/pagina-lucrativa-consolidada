@@ -445,3 +445,21 @@ Continuar o Marco 8 sem tocar no banco remoto: validar o modo desktop em aparelh
 1. Fazer validação manual em Chrome Android no aparelho físico: mobile em pé e deitado; “Versão para computador” ligada em pé e deitado. Confirmar menu, CTA após a seção de pacotes, botão de chat visível porém desativado, âncoras e ausência de cortes; parar no formulário sem preencher/enviar.
 3. Ajustar o CSS somente se os resultados físicos mostrarem problema reproduzível. Não voltar a ampliar a matriz aos três templates até o Premium estar estável.
 4. Depois, seguir as pendências do Marco 8 já listadas acima: seletor administrativo em ambiente isolado e matriz funcional sem gravações remotas.
+
+## Continuidade — efeito animado da marca Método VDI (2026-12-03)
+
+### Estado atual
+
+- Auditoria feita diretamente na branch remota main; no início desta fase, o commit era d8f5141.
+- A fonte da marca é o lockup oficial já versionado; a copy comercial, os dados persistidos, as rotas e o processo de deploy devem permanecer intactos.
+- Nenhum acesso ou deploy à VPS foi realizado. Push na main inicia validação; o job de publicação é reservado a workflow_dispatch.
+
+### Fases
+
+- Auditoria de usos visuais e regras do repositório: concluída.
+- Implementação do brilho compartilhado em texto, lockup e superfícies dinâmicas: em andamento.
+- Testes, build, validação do workflow e prévia animada: pendentes.
+
+### Próximo passo exato
+
+Implementar um renderizador compartilhado para menções em texto e a onda de brilho no lockup oficial; tratar o título público reescrito pelo runtime; aplicar aos fluxos visíveis mapeados e ao template do dashboard; incluir movimento reduzido e testes. Depois executar typecheck, testes e build, registrar o resultado, produzir a prévia animada e deixar o deploy manual para o usuário.

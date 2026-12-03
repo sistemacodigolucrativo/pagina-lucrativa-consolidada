@@ -51,3 +51,12 @@
 - **Validação:** execução [47080072158](https://github.com/sistemacodigolucrativo/pagina-lucrativa-consolidada/actions/runs/47080072158) aprovada no commit 9e38ed8: typecheck, testes e build passaram; o job “Publicar release na VPS” foi ignorado.
 - **Última etapa concluída:** validação automática aprovada; os estilos usam os tokens de tema existentes para preservar contraste.
 - **Próximo passo:** publicação manual na VPS pelo usuário, quando desejar.
+
+## 2026-12-03 — Efeito animado da marca Método VDI
+
+- **Repositório:** sistemacodigolucrativo/pagina-lucrativa-consolidada, branch main.
+- **Pedido:** padronizar as menções visíveis de “Método VDI” com a identidade metálica azul/prata da marca e brilho horizontal animado, sem alterar conteúdo ou funcionalidades.
+- **Status:** auditoria remota concluída; implementação iniciada. Nenhum deploy ou acesso à VPS.
+- **Escopo mapeado:** lockup oficial compartilhado, textos renderizados na página pública e páginas de pedido/pagamento, título de hero alterado pelo runtime, ativação e prova social, além do template estático do dashboard.
+- **Última etapa concluída:** branch, instruções remotas, logo existente, pontos de renderização e fluxo de publicação conferidos; a main estava em d8f5141.
+- **Próximo passo:** implementar o tratamento compartilhado para texto e imagem, cobrir movimento reduzido e os pontos de atualização dinâmica, sem tocar em dados comerciais ou na VPS.
