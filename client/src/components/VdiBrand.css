@@ -40,13 +40,8 @@ img.dashboard-brand-mark.vdi-brand-mark { background: transparent; border: 0; bo
   white-space: nowrap;
   vertical-align: baseline;
   color: #dfe8f4;
-  font-family: "Arial Black", Impact, system-ui, sans-serif;
-  font-style: italic;
-  font-weight: 900;
-  letter-spacing: -.035em;
-  line-height: 1.04;
-  text-transform: uppercase;
-  text-shadow: 0 1px 1px rgba(4,16,36,.82), 0 0 2px rgba(6,28,56,.66);
+  font: inherit;
+  letter-spacing: inherit;
 }
 .vdi-brand-word {
   -webkit-text-fill-color: transparent;
@@ -62,7 +57,7 @@ img.dashboard-brand-mark.vdi-brand-mark { background: transparent; border: 0; bo
   color: #1395ef;
   background-image: linear-gradient(180deg, #1392ff 0%, #b8f5ff 20%, #0876d9 42%, #39d8ff 56%, #1765d9 76%, #7be7ff 100%);
 }
-.vdi-brand-phrase::after {
+.vdi-brand-phrase::after, .vdi-brand-phrase::before {
   content: attr(data-vdi-brand);
   position: absolute;
   inset: 0;
@@ -77,22 +72,26 @@ img.dashboard-brand-mark.vdi-brand-mark { background: transparent; border: 0; bo
   -webkit-text-fill-color: transparent;
   -webkit-background-clip: text;
   background-clip: text;
-  background-image: linear-gradient(108deg, transparent 42%, rgba(255,255,255,.12) 47%, rgba(255,255,255,.98) 50%, rgba(3,220,255,.42) 54%, transparent 61%);
-  background-size: 240% 100%;
-  background-position: 100% center;
+  background-image: linear-gradient(100deg, transparent 37%, rgba(52,165,255,.98) 45%, transparent 49%, rgba(155,220,255,.9) 54%, transparent 61%);
+  background-size: 250% 100%;
+  background-position: 150% center;
   background-repeat: no-repeat;
-  animation: vdi-brand-wave 7.2s linear infinite;
+  animation: vdi-brand-wave 6s ease-in-out infinite paused;
+  clip-path: inset(0 32% 0 0);
 }
+.vdi-brand-phrase::before { background-image: linear-gradient(100deg, transparent 37%, rgba(245,253,255,.98) 45%, transparent 49%, rgba(255,255,255,.9) 54%, transparent 61%); clip-path: inset(0 0 0 68%); }
+.vdi-brand-phrase.is-visible::before, .vdi-brand-phrase.is-visible::after, .vdi-horizontal-lockup.is-visible .vdi-horizontal-lockup__shine { animation-play-state: running; }
+.vdi-horizontal-lockup__shine { animation-play-state: paused; }
 /* Com background maior que o texto, 100% -> 0% move a faixa da esquerda para a direita. */
 @keyframes vdi-brand-wave {
-  from { background-position: 100% center; }
-  to { background-position: 0% center; }
+  0%, 15% { background-position: 150% center; }
+  75%, 100% { background-position: -100% center; }
 }
 @media (max-width: 480px) {
   .brand > .vdi-horizontal-lockup > img.vdi-horizontal-logo { width: 130px; max-height: 46px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .vdi-brand-phrase::after,
+  .vdi-brand-phrase::before, .vdi-brand-phrase::after,
   .vdi-horizontal-lockup__shine {
     animation: none;
     background-position: 50% center;

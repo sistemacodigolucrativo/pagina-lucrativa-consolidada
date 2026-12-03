@@ -38,8 +38,8 @@ describe("Identidade visual oficial VDI", () => {
     const brandCss = source("client/src/components/VdiBrand.css");
     expect(brandCss).toContain(".vdi-brand-phrase::after");
     expect(brandCss).toContain("@keyframes vdi-brand-wave");
-    expect(brandCss).toContain("from { background-position: 100% center; }");
-    expect(brandCss).toContain("to { background-position: 0% center; }");
+    expect(brandCss).toContain("0%, 15% { background-position: 150% center; }");
+    expect(brandCss).toContain("75%, 100% { background-position: -100% center; }");
     expect(brandCss).toContain("@media (prefers-reduced-motion: reduce)");
     expect(brandCss).toContain(".vdi-horizontal-lockup__shine");
     expect(source("client/src/components/PublicSalesCopyRuntime.tsx")).toContain("appendVdiBrandText");
