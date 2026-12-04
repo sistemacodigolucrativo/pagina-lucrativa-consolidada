@@ -160,7 +160,7 @@ function AnimatedMemberCount({ value }: { value: number }) {
 }
 
 const virtualOfficeSlides = [
-  "1252129583", "1252115170", "1252116429", "1252117555", "1252118263", "1252118624", "1252123336", "1252125274", "1252128321",
+  "1252118263", "1252118624", "1252117555", "1252116429", "1252115170", "1252123336", "1252125274", "1252128321", "1252129583", "1252593289",
 ];
 const videoPresenters: Record<string, string> = {
   "1252129583": "Franciele Souza — MG", "1252115170": "Luiz Fernando — MG",
@@ -168,6 +168,7 @@ const videoPresenters: Record<string, string> = {
   "1252118263": "Débora Paola — RJ", "1252118624": "Lucas Lima — PE",
   "1252123336": "Adnilton Santos — SP", "1252125274": "Gabriel Severino — PE",
   "1252128321": "Julia O. Reis — SP",
+  "1252593289": "Mateus Rodrigues — CE",
 };
 const localVideoCovers: Record<string, string> = {
   "1252129583": "/depoimentos/franciele-souza.png",
@@ -179,6 +180,7 @@ const localVideoCovers: Record<string, string> = {
   "1252123336": "/depoimentos/adnilton-santos.png",
   "1252125274": "/depoimentos/gabriel-severino.png",
   "1252128321": "/depoimentos/julia-reis.png",
+  "1252593289": "/depoimentos/mateus-rodrigues.png",
 };
 
 function StructureDigitalShowcase({ image, imageAlt, content }: { image: string | null; imageAlt: string; content: PublicSalesContentSnapshot }) {
