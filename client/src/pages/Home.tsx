@@ -1,6 +1,6 @@
 import { VdiBrand, VdiBrandText } from "@/components/VdiBrand";
 import { FormEvent, type KeyboardEvent as ReactKeyboardEvent, type TouchEvent, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, LogIn, Menu, MessageCircle, Star, X } from "lucide-react";
+import { ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, Facebook, Instagram, Link as LinkIcon, Linkedin, LogIn, Menu, MessageCircle, Star, Twitter, X, Youtube } from "lucide-react";
 import { useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { withAppBase } from "@/lib/devPath";
@@ -9,6 +9,10 @@ import { normalizeEmail, normalizePhone } from "@shared/contactValidation";
 import { PUBLIC_SALES_SECTIONS } from "@shared/publicSalesSections";
 import { savePaymentAccessToken } from "@/lib/applicationPaymentAccess";
 import { toast } from "sonner";
+
+function WhatsAppIcon({ size = 16 }: { size?: number }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.93 11.93 0 0 0 12.04 0C5.43 0 .05 5.38.05 11.99c0 2.11.55 4.17 1.59 5.99L0 24l6.18-1.62a11.98 11.98 0 0 0 5.86 1.49h.01c6.61 0 11.99-5.38 11.99-11.99 0-3.2-1.25-6.21-3.52-8.4ZM12.05 21.84h-.01a9.96 9.96 0 0 1-5.08-1.39l-.36-.21-3.67.96.98-3.57-.23-.37a9.94 9.94 0 0 1-1.52-5.27c0-5.47 4.45-9.92 9.93-9.92 2.65 0 5.14 1.03 7.01 2.9a9.85 9.85 0 0 1 2.9 7.02c0 5.47-4.45 9.85-9.95 9.85Zm5.45-7.42c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15s-.77.97-.94 1.17c-.17.2-.35.22-.65.07-.3-.15-1.27-.47-2.42-1.49-.89-.8-1.5-1.79-1.67-2.09-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.48-.5-.67-.51h-.57c-.2 0-.52.08-.79.37s-1.04 1.02-1.04 2.49c0 1.47 1.07 2.89 1.22 3.09.15.2 2.11 3.22 5.11 4.52.71.31 1.27.49 1.71.63.72.23 1.37.19 1.88.12.57-.08 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.13-.27-.2-.57-.35Z" /></svg>;
+}
 import VioletaNeonActivationCard from "@/components/VioletaNeonActivationCard";
 import PublicSocialProofToast from "@/components/PublicSocialProofToast";
 import PublicConversionCta from "@/components/PublicConversionCta";
@@ -191,20 +195,19 @@ function StructureDigitalShowcase({ image, imageAlt, content }: { image: string 
   return <section className="sales-section structure-showcase" id="estrutura-digital" aria-labelledby="structure-showcase-title">
     <div className="shell">
       <div className="structure-showcase-heading">
-        <Eyebrow>{sectionCopy("eyebrow", "Estrutura digital")}</Eyebrow>
-        <h2 id="structure-showcase-title">{sectionCopy("title", "Pronta para operar.")}</h2>
-        <p>{sectionCopy("description", "Uma composição visual da base pronta que você entende, ativa, divulga e acompanha no Escritório Virtual.")}</p>
+        <Eyebrow>Depoimentos em vídeo</Eyebrow>
+        <h2 id="structure-showcase-title">Histórias de quem conhece o método.</h2>
+        <p>Assista ao depoimento em vídeo.</p>
       </div>
       <div className="structure-showcase-stage">
         <div className="hero-photo-wrap virtual-office-carousel" role="region" aria-roledescription="carrossel" aria-label="Demonstração visual do Escritório Virtual" tabIndex={0} onKeyDown={handleCarouselKeyDown} onTouchStart={event => { touchStartX.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={handleTouchEnd}>
-          {image ? <img data-public-visual-key="office-preview" src={image} alt={imageAlt} aria-hidden="true" /> : null}
-          <div className="photo-overlay" aria-hidden="true" />
+          <iframe title="Depoimento em vídeo" src="https://player.vimeo.com/video/1252129583" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen loading="lazy" />
           <div className="virtual-office-carousel-controls" aria-label="Controles do carrossel">
-            <button data-public-visual-key="previous-slide" type="button" onClick={previousSlide} aria-label="Ver tela anterior do Escritório Virtual"><ChevronLeft size={16} /></button>
+            <button data-public-visual-key="previous-slide" type="button" disabled aria-label="Depoimento anterior indisponível"><ChevronLeft size={16} /></button>
             <div className="virtual-office-carousel-dots" role="tablist" aria-label="Telas do Escritório Virtual">
-              {virtualOfficeSlides.map((slide, index) => <button key={slide.id} data-public-visual-key={`slide-${slide.id}`} type="button" role="tab" aria-selected={index === activeSlide} aria-label={`Ver ${slide.title}`} onClick={() => setActiveSlide(index)} />)}
+              <button type="button" role="tab" aria-selected="true" aria-label="Depoimento 1 de 1" />
             </div>
-            <button data-public-visual-key="next-slide" type="button" onClick={nextSlide} aria-label="Ver próxima tela do Escritório Virtual"><ChevronRight size={16} /></button>
+            <button data-public-visual-key="next-slide" type="button" disabled aria-label="Próximo depoimento indisponível"><ChevronRight size={16} /></button>
           </div>
         </div>
         <SalesTrustCard trust={getPublicSalesContentOverride(content, "hero", "trust")} placement="mobile" />
@@ -373,7 +376,7 @@ export default function Home({ content: providedContent }: { content?: PublicSal
               {effectiveAffiliate.photoUrl ? <img src={withAppBase(effectiveAffiliate.photoUrl)} alt={`Foto de ${publicProfileName}`} className="affiliate-profile-avatar" /> : <div className="affiliate-profile-avatar affiliate-profile-avatar-fallback" aria-hidden="true">{publicProfileName.slice(0, 1).toUpperCase()}</div>}
               <div className="affiliate-profile-summary-main">
                 <div className="affiliate-profile-identity"><span className="affiliate-profile-presenter">Oportunidade apresentada por</span><strong className="affiliate-profile-name">{publicProfileName}</strong></div>
-                {publicSocialLinks.length ? <nav className="affiliate-profile-socials" aria-label={`Canais de ${publicProfileName}`}>{publicSocialLinks.map(([label, url]) => <a key={label} href={url.startsWith("http") ? url : undefined} target={url.startsWith("http") ? "_blank" : undefined} rel={url.startsWith("http") ? "noreferrer" : undefined}>{label}</a>)}</nav> : null}
+                {publicSocialLinks.length ? <nav className="affiliate-profile-socials" aria-label={`Canais de ${publicProfileName}`}>{publicSocialLinks.map(([label, url]) => { const Icon = ({ WhatsApp: WhatsAppIcon, Website: LinkIcon, Facebook, Instagram, Twitter, Linkedin, Youtube } as const)[label as "WhatsApp" | "Website" | "Facebook" | "Instagram" | "Twitter" | "Linkedin" | "Youtube"]; return <a key={label} href={url.startsWith("http") ? url : undefined} target={url.startsWith("http") ? "_blank" : undefined} rel={url.startsWith("http") ? "noreferrer" : undefined} aria-label={label} title={label}><Icon size={16} /></a>; })}</nav> : null}
               </div>
               <button type="button" className="affiliate-profile-more" aria-haspopup="dialog" aria-expanded={profileDetailsOpen} onClick={() => setProfileDetailsOpen(true)}>Ver perfil</button>
             </div>
@@ -450,7 +453,7 @@ export default function Home({ content: providedContent }: { content?: PublicSal
         <div className="shell">
           <div className="sales-section-heading">
             <div><Eyebrow>{publicCopy(content, "package", "eyebrow", "Tudo o que você recebe")}</Eyebrow><h2>{publicCopy(content, "package", "title", "Você recebe o método com uma estrutura de operação, não uma explicação solta.")}</h2></div>
-            <p>{publicCopy(content, "package", "description", "Método VDI, Escritório Virtual, campanhas, recebimentos, pedidos, histórico, biblioteca, academia e suporte reunidos no mesmo fluxo.")}</p>
+            <div><p>{publicCopy(content, "package", "description", "Método VDI, Escritório Virtual, campanhas, recebimentos, pedidos, histórico, biblioteca, academia e suporte reunidos no mesmo fluxo.")}</p><p><strong>{publicCopy(content, "structure_showcase", "eyebrow", "Estrutura digital")} — {publicCopy(content, "structure_showcase", "title", "Pronta para operar.")}</strong> {publicCopy(content, "structure_showcase", "description", "Uma composição visual da base pronta que você entende, ativa, divulga e acompanha no Escritório Virtual.")}</p></div>
           </div>
           <div className="package-grid">{content.packageItems.map(item => <article key={item.id} data-public-visual-key={item.id}><strong>{item.title}</strong><p>{item.description}</p></article>)}</div>
         </div>
@@ -568,7 +571,7 @@ export default function Home({ content: providedContent }: { content?: PublicSal
           <nav className="footer-links" aria-label="Links institucionais">{footerLinks.map(([label, path]) => <a key={path} href={withAppBase(path)}>{label}<ArrowUpRight size={13} aria-hidden="true" /></a>)}</nav>
         </section>
       </div>
-      <div className="shell footer-bottom"><span>© 2026 · Todos os direitos reservados.</span><span className="footer-version">⭐ v2.0</span></div>
+      <div className="shell footer-bottom"><span className="footer-copyright">© 2020–{new Date().getFullYear()} — Todos os direitos reservados.</span><span className="footer-version">⭐ v2.0</span></div>
     </footer>
     <PublicConversionCta />
     <div className="member-chat-fab-wrap"><button type="button" className="member-chat-fab" aria-label="Chat de membros" aria-disabled="true" title="Chat de membros — em breve"><MessageCircle size={30} strokeWidth={2.2} /></button></div>

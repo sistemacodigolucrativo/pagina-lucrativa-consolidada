@@ -34,18 +34,18 @@ export function withGettingStartedStep(path: string, stepId: GettingStartedStepI
   return `${path}${separator}onboardingStep=${encodeURIComponent(stepId)}`;
 }
 
-export default function GettingStartedReturnButton() {
+export default function GettingStartedReturnButton({ fallbackUrl }: { fallbackUrl?: string } = {}) {
   const [location] = useLocation();
   const [mounted, setMounted] = useState(false);
   const step = getGettingStartedStepFromLocation(location);
   useEffect(() => setMounted(true), []);
-  if (!step || !mounted) return null;
+  if ((!step && !fallbackUrl) || !mounted) return null;
 
   return createPortal(
     <a
-      href={getGettingStartedReturnUrl(step)}
-      aria-label="Voltar para Primeiros Passos"
-      title="Voltar para Primeiros Passos"
+      href={step ? getGettingStartedReturnUrl(step) : withAppBase(fallbackUrl!)}
+      aria-label={step ? "Voltar para Primeiros Passos" : "Voltar para campanhas"}
+      title={step ? "Voltar para Primeiros Passos" : "Voltar para campanhas"}
       data-testid="getting-started-return-button"
       style={{ color: "#00060D" }}
       className="getting-started-return-button inline-flex min-h-10 min-w-10 items-center justify-center rounded-full border border-white/70 bg-white px-3 py-2 text-center text-black shadow-xl shadow-black/25 outline-none transition duration-200 hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-emerald-100 focus-visible:ring-offset-2 focus-visible:ring-offset-black active:scale-[.97]"

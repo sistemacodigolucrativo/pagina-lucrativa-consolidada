@@ -1086,11 +1086,7 @@ function removePublicAdministratorLabel(value: string) {
 
 export function resolvePublicAffiliateDisplayName(name: string | null | undefined, slug: string) {
   const trimmedName = name?.trim();
-  if (trimmedName && !GENERIC_PUBLIC_PROFILE_NAMES.has(normalizePublicProfileName(trimmedName))) {
-    const publicName = removePublicAdministratorLabel(trimmedName);
-    if (publicName) return publicName;
-  }
-  return removePublicAdministratorLabel(formatSlugAsPublicName(slug)) || "Perfil público";
+  return trimmedName || formatSlugAsPublicName(slug) || "Perfil público";
 }
 
 export async function getPublicAffiliateProfile(slug: string) {

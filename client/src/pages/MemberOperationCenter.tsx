@@ -278,7 +278,7 @@ export default function MemberOperationCenter() {
           </Panel>
         </section> : <section className="space-y-6">
           <div className="flex justify-end">
-            <a href={withAppBase("/membros/operacao/campanhas/nova")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-emerald-300 px-4 py-2 text-sm font-semibold text-black transition active:scale-[.98]"><Plus className="size-4" />Criar Nova Campanha</a>
+            <a href={withAppBase(onboardingStep ? withGettingStartedStep("/membros/operacao/campanhas/nova", onboardingStep) : "/membros/operacao/campanhas/nova")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-emerald-300 px-4 py-2 text-sm font-semibold text-black transition active:scale-[.98]"><Plus className="size-4" />Criar Nova Campanha</a>
           </div>
           <Panel title="Minhas campanhas" icon={<Link2 className="size-5 text-emerald-300" />}>
             {campaigns.data?.length ? <div className="space-y-3">{campaigns.data.map(item => <CampaignRow key={item.id} campaign={item} analytics={orderedCampaigns.find(row => row.id === item.id)} profileSlug={profileSlug} copiedId={copiedId} onCopy={copyLink} onDelete={id => deleteCampaign.mutate({ id })} />)}</div> : <Empty text="Nenhuma campanha criada ainda." />}
@@ -360,7 +360,7 @@ export default function MemberOperationCenter() {
           {analytics.data?.recentEvents.length ? <div className="divide-y divide-white/10">{analytics.data.recentEvents.map((event, index) => { const campaign = orderedCampaigns.find(item => item.id === event.campaignId); return <div key={`${event.campaignId}-${event.occurredAt.toString()}-${index}`} className="flex flex-wrap items-center justify-between gap-4 py-4"><div><a href={withAppBase(`/membros/operacao/${event.campaignId}`)} className="font-medium text-white hover:text-emerald-200">{campaign?.name ?? `Campanha #${event.campaignId}`}</a><p className="text-sm text-zinc-400">Clique · {event.deviceType || "dispositivo não informado"}{event.referrerOrigin ? ` · ${event.referrerOrigin}` : ""}</p></div><span className="text-sm text-zinc-500">{formatDate(event.occurredAt)}</span></div>; })}</div> : <Empty text="Nenhum evento registrado no período." />}
         </Panel>}
       </main>
-      <GettingStartedReturnButton />
+      <GettingStartedReturnButton fallbackUrl={isCreateCampaignPage ? "/membros/operacao/campanhas" : undefined} />
     </DashboardLayout>
   );
 }
