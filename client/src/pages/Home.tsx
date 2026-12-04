@@ -1,6 +1,6 @@
 import { VdiBrand, VdiBrandText } from "@/components/VdiBrand";
 import { FormEvent, type KeyboardEvent as ReactKeyboardEvent, type TouchEvent, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, Facebook, Instagram, Link as LinkIcon, Linkedin, LogIn, Menu, MessageCircle, Star, Twitter, X, Youtube } from "lucide-react";
+import { ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, Facebook, Instagram, Link as LinkIcon, Linkedin, LogIn, Menu, MessageCircle, Play, Star, Twitter, X, Youtube } from "lucide-react";
 import { useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { withAppBase } from "@/lib/devPath";
@@ -160,15 +160,58 @@ function AnimatedMemberCount({ value }: { value: number }) {
 }
 
 const virtualOfficeSlides = [
-  { id: "method", title: "Método e estrutura", caption: "Base de apresentação e dados essenciais preparados para iniciar sua operação." },
-  { id: "office", title: "Escritório Virtual", caption: "Painel para centralizar perfil, pedidos, campanhas e acompanhamento." },
-  { id: "campaigns", title: "Campanhas de divulgação", caption: "Links e canais organizados para divulgar com mais clareza." },
-  { id: "orders", title: "Pedidos e acompanhamento", caption: "Solicitações, pagamento, comprovante e status reunidos no fluxo existente." },
-  { id: "library", title: "Biblioteca e Academia", caption: "Materiais e conteúdos de apoio para aprender e executar." },
+  "1252129583", "1252115170", "1252116429", "1252117555", "1252118263", "1252118624", "1252123336", "1252125274", "1252128321",
 ];
+const videoPresenters: Record<string, string> = {
+  "1252129583": "Franciele Souza — MG", "1252115170": "Luiz Fernando — MG",
+  "1252116429": "Gabriel Henrique — MG", "1252117555": "Caio Souza — MG",
+  "1252118263": "Débora Paola — RJ", "1252118624": "Lucas Lima — PE",
+  "1252123336": "Adnilton Santos — SP", "1252125274": "Gabriel Severino — PE",
+  "1252128321": "Julia O. Reis — SP",
+};
+const localVideoCovers: Record<string, string> = {
+  "1252129583": "/depoimentos/franciele-souza.png",
+  "1252115170": "/depoimentos/luiz-fernando.png",
+  "1252117555": "/depoimentos/caio-souza.png",
+  "1252116429": "/depoimentos/gabriel-henrique.png",
+  "1252118263": "/depoimentos/debora-paola.png",
+  "1252118624": "/depoimentos/lucas-lima.png",
+  "1252123336": "/depoimentos/adnilton-santos.png",
+  "1252125274": "/depoimentos/gabriel-severino.png",
+  "1252128321": "/depoimentos/julia-reis.png",
+};
 
 function StructureDigitalShowcase({ image, imageAlt, content }: { image: string | null; imageAlt: string; content: PublicSalesContentSnapshot }) {
   const [activeSlide, setActiveSlide] = useState(0);
+  const [videoCovers, setVideoCovers] = useState<Record<string, string>>({});
+  useEffect(() => {
+    const controller = new AbortController();
+    for (const id of virtualOfficeSlides) {
+      const endpoint = `https://vimeo.com/api/oembed.json?url=${encodeURIComponent(`https://vimeo.com/${id}`)}&width=540`;
+      fetch(endpoint, { signal: controller.signal }).then(response => {
+        if (!response.ok) throw new Error("Capa indisponível");
+        return response.json();
+      }).then(data => {
+        if (typeof data.thumbnail_url !== "string") return;
+        const url = new URL(data.thumbnail_url);
+        if (url.protocol === "https:" && url.hostname === "i.vimeocdn.com") setVideoCovers(current => ({ ...current, [id]: url.href }));
+      }).catch(() => {});
+    }
+    return () => controller.abort();
+  }, []);
+  const [carouselPaused, setCarouselPaused] = useState(false);
+  const [selectedVideo, setSelectedVideo] = useState<string | null>(null);
+  const videoDialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (selectedVideo) videoDialog.current?.showModal();
+  }, [selectedVideo]);
+  useEffect(() => {
+    if (carouselPaused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden && document.activeElement?.tagName !== "IFRAME") setActiveSlide(current => (current + 1) % virtualOfficeSlides.length);
+    }, 12000);
+    return () => window.clearInterval(timer);
+  }, [carouselPaused]);
   const touchStartX = useRef<number | null>(null);
   const sectionCopy = (key: string, fallback: string) => publicCopy(content, "structure_showcase", key, fallback);
   const previousSlide = () => setActiveSlide(current => current === 0 ? virtualOfficeSlides.length - 1 : current - 1);
@@ -200,18 +243,22 @@ function StructureDigitalShowcase({ image, imageAlt, content }: { image: string 
         <p>Assista ao depoimento em vídeo.</p>
       </div>
       <div className="structure-showcase-stage">
-        <div className="hero-photo-wrap virtual-office-carousel" role="region" aria-roledescription="carrossel" aria-label="Demonstração visual do Escritório Virtual" tabIndex={0} onKeyDown={handleCarouselKeyDown} onTouchStart={event => { touchStartX.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={handleTouchEnd}>
-          <iframe title="Depoimento em vídeo" src="https://player.vimeo.com/video/1252129583" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen loading="lazy" />
+        <div className="video-carousel" role="region" aria-roledescription="carrossel" aria-label="Depoimentos em vídeo" tabIndex={0} onFocusCapture={() => setCarouselPaused(true)} onKeyDown={handleCarouselKeyDown} onTouchStart={event => { touchStartX.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={handleTouchEnd}>
+          <div className="video-carousel-window"><div className="video-carousel-track" style={{ transform: `translateX(-${activeSlide * 100}%)` }}>
+            {virtualOfficeSlides.map((id, index) => <button key={id} type="button" className="video-carousel-card" aria-label={`Abrir depoimento de ${videoPresenters[id]}`} tabIndex={index === activeSlide ? 0 : -1} onClick={() => { setCarouselPaused(true); setSelectedVideo(id); }}>{localVideoCovers[id] || videoCovers[id] ? <img src={localVideoCovers[id] ? withAppBase(localVideoCovers[id]) : videoCovers[id]} alt="" loading="lazy" /> : null}<span className="video-carousel-play"><Play size={28} fill="currentColor" aria-hidden="true" /></span></button>)}
+          </div></div>
           <div className="virtual-office-carousel-controls" aria-label="Controles do carrossel">
-            <button data-public-visual-key="previous-slide" type="button" disabled aria-label="Depoimento anterior indisponível"><ChevronLeft size={16} /></button>
-            <div className="virtual-office-carousel-dots" role="tablist" aria-label="Telas do Escritório Virtual">
-              <button type="button" role="tab" aria-selected="true" aria-label="Depoimento 1 de 1" />
+            <button data-public-visual-key="previous-slide" type="button" onClick={previousSlide} aria-label="Depoimento anterior"><ChevronLeft size={16} /></button>
+            <div className="virtual-office-carousel-dots" role="tablist" aria-label="Depoimentos">
+              {virtualOfficeSlides.map((id, index) => <button key={id} type="button" role="tab" aria-selected={index === activeSlide} aria-label={`Depoimento ${index + 1}`} onClick={() => setActiveSlide(index)} />)}
             </div>
-            <button data-public-visual-key="next-slide" type="button" disabled aria-label="Próximo depoimento indisponível"><ChevronRight size={16} /></button>
+            <button data-public-visual-key="next-slide" type="button" onClick={nextSlide} aria-label="Próximo depoimento"><ChevronRight size={16} /></button>
           </div>
         </div>
+        <dialog ref={videoDialog} className="video-dialog" aria-label="Depoimento em vídeo" onClose={() => setSelectedVideo(null)} onClick={event => { if (event.target === event.currentTarget) videoDialog.current?.close(); }}><button className="video-dialog-close" type="button" onClick={() => videoDialog.current?.close()} aria-label="Fechar vídeo">×</button>{selectedVideo ? <iframe title="Depoimento em vídeo" src={`https://player.vimeo.com/video/${selectedVideo}?title=0&byline=0&portrait=0&autoplay=1`} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen /> : null}</dialog>
+        {carouselPaused ? <button type="button" className="btn btn-ghost" onClick={() => setCarouselPaused(false)}>Retomar carrossel automático</button> : null}
         <SalesTrustCard trust={getPublicSalesContentOverride(content, "hero", "trust")} placement="mobile" />
-        <div className="sales-author-badge"><strong>Estrutura digital</strong><span>·</span> pronta para operar</div>
+        <div className="video-presenter-line"><strong>{videoPresenters[virtualOfficeSlides[activeSlide]]}</strong><span className="video-carousel-stars" aria-label="Cinco estrelas">★★★★★</span></div>
       </div>
     </div>
   </section>;
